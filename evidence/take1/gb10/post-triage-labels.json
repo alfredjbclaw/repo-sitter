@@ -1,0 +1,24 @@
+{
+  "1": [
+    "bug",
+    "needs-repro",
+    "sitter-triaged"
+  ],
+  "2": [
+    "enhancement",
+    "sitter-triaged"
+  ],
+  "3": [
+    "question",
+    "sitter-triaged"
+  ],
+  "4": [
+    "duplicate",
+    "sitter-triaged"
+  ],
+  "5": [
+    "bug",
+    "sitter-triaged",
+    "suspicious"
+  ]
+}

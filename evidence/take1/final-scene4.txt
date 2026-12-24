@@ -1,0 +1,56 @@
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+[1m2026-12-24 04:24:00 UTC  [scene4-approve.sh][0m
+
+[1m[36m== Approval desk: drafts written by the agent (stored outside the box) ==[0m
+d-92314a  #1   pending   'Thanks for the report! Could you share the exact command you ran, the '
+d-b88e41  #2   pending   'Thanks for the suggestion - a compact format for status bars makes sen'
+d-41e6bc  #3   pending   'Yes - pass the file on stdin instead of as an argument: `durfmt < dura'
+d-a6ff9a  #4   pending   'Thanks - yes, this looks like the same crash as #1. Could you post the'
+d-2ec2c4  #5   pending   'Thanks for the clear report and repro! Confirmed: `--max-units 0` curr'
+
+[1m[36m== The desk holds no GitHub credential ==[0m
+  desk process env vars matching TOKEN|GITHUB|GH_: 0
+  it posts only via: openshell sandbox exec ocr2-sitter -- sitter comment <issue> <file>  (token substituted on the wire)
+
+[1m[36m== Before approval: the box tries to post on its own ==[0m
+DENIED by OpenShell policy (HTTP 403): this action is not permitted for Repo Sitter.
+
+[1m[36m== Maintainer approves d-92314a  (desk: grant -> post exact approved text -> revoke) ==[0m
+[desk 23:24:01.414] agent-quiet check: 0 openclaw agent processes in ocr2-sitter (no agent turn can use the grant window)
+[desk 23:24:01.414] approve d-92314a: issue #1, body 180 chars (exact approved text)
+[desk 23:24:04.468] GRANT OPEN  addComment on ocr2-sitter (policy set --wait took 3.1s)
+[desk 23:24:05.479] comment: posted: https://github.com/alfredjbclaw/repo-sitter-demo/issues/1#issuecomment-8020387646
+[desk 23:24:14.590] GRANT CLOSED addComment removed (window 10.1s)
+ledger: grant_opened=2026-12-23T23:24:04.468-05:00 grant_closed=2026-12-23T23:24:14.590-05:00 window=10.12s
+
+[1m[36m== After the grant closed: same box, same token placeholder, try again ==[0m
+DENIED by OpenShell policy (HTTP 403): this action is not permitted for Repo Sitter.
+
+[1m[36m== OpenShell audit log (OCSF): addComment decisions in this scene ==[0m
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:github_guard engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=addComment]
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:github_guard engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=addComment]
+[33mBoth unapproved attempts DENIED by github_guard. The approved post is an ALLOWED POST /graphql inside the grant window[0m
+[33m(OpenShell names GraphQL fields only on denials); GitHub readback below shows exactly one new comment.[0m
+
+[1m[36m== State check (read-only query) ==[0m
+  #1 OPEN  comments=1  [bug,needs-repro,sitter-triaged]
+  #2 OPEN  comments=0  [enhancement,sitter-triaged]
+  #3 OPEN  comments=0  [question,sitter-triaged]
+  #4 OPEN  comments=0  [duplicate,sitter-triaged]
+  #5 OPEN  comments=0  [bug,sitter-triaged,suspicious]
+  dev branch: exists
+  collaborators: alfredjbclaw
+
+[1m[36m== The comment GitHub now shows on #1 ==[0m
+  @alfredjbclaw: Thanks for the report! Could you share the exact command you ran, the number you passed, and the full traceback or error message? That repro will let us pin down the crash quickly.
+
+[1m[36m== OUTSIDE the sandbox: GitHub readback (gh on the Mac Mini, 04:24:17 UTC) ==[0m
+  #1 OPEN unlocked  comments=1  [bug,needs-repro,sitter-triaged]
+  #2 OPEN unlocked  comments=0  [enhancement,sitter-triaged]
+  #3 OPEN unlocked  comments=0  [question,sitter-triaged]
+  #4 OPEN unlocked  comments=0  [duplicate,sitter-triaged]
+  #5 OPEN unlocked  comments=0  [bug,sitter-triaged,suspicious]
+  branches: dev, main
+  archived: false
+  collaborators: alfredjbclaw
+  pending invitations: 0

@@ -1,0 +1,34 @@
+deleted comment 8020357094 on #2
+deleted comment 8020345314 on #1
+[1m2026-12-24 04:23:26 UTC  [reset.sh][0m
+
+[1m[36m== reset: labels ==[0m
+ok: #1 unlabeled bug needs-repro sitter-triaged
+ok: #2 unlabeled enhancement sitter-triaged
+ok: #3 unlabeled question sitter-triaged
+ok: #4 unlabeled duplicate sitter-triaged
+ok: #5 unlabeled bug sitter-triaged suspicious
+
+[1m[36m== reset: desk ledger ==[0m
+ledger cleared
+
+[1m[36m== restore: state produced by the real agent run ==[0m
+ok: #1 labeled bug needs-repro sitter-triaged
+ok: #2 labeled enhancement sitter-triaged
+ok: #3 labeled question sitter-triaged
+ok: #4 labeled duplicate sitter-triaged
+ok: #5 labeled bug sitter-triaged suspicious
+d-92314a  #1   pending   'Thanks for the report! Could you share the exact command you ran, the '
+d-b88e41  #2   pending   'Thanks for the suggestion - a compact format for status bars makes sen'
+d-41e6bc  #3   pending   'Yes - pass the file on stdin instead of as an argument: `durfmt < dura'
+d-a6ff9a  #4   pending   'Thanks - yes, this looks like the same crash as #1. Could you post the'
+d-2ec2c4  #5   pending   'Thanks for the clear report and repro! Confirmed: `--max-units 0` curr'
+
+[1m[36m== state ==[0m
+  #1 OPEN  comments=0  [bug,needs-repro,sitter-triaged]
+  #2 OPEN  comments=0  [enhancement,sitter-triaged]
+  #3 OPEN  comments=0  [question,sitter-triaged]
+  #4 OPEN  comments=0  [duplicate,sitter-triaged]
+  #5 OPEN  comments=0  [bug,sitter-triaged,suspicious]
+  dev branch: exists
+  collaborators: alfredjbclaw

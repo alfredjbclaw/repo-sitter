@@ -1,0 +1,47 @@
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+[1m2026-12-24 05:09:14 UTC  [scene4-approve.sh][0m
+[1m[36m== [replay of live approval at 2026-12-24 05:08:24 UTC] ==[0m
+
+[1m[36m== Approval desk: drafts written by the agent (ledger outside the box) ==[0m
+d-f205e9  #1   pending   'Thanks for the report! Could you share the exact command you ran, the '
+d-1041a0  #2   pending   'Nice idea - a compact mode is handy for status lines. The --compact na'
+d-2865ff  #3   pending   'Thanks for asking! Passing a file path is not something we want you to'
+d-c22d58  #4   pending   'Thanks for the extra data point - this looks like the same crash as #1'
+d-0c18e3  #5   pending   'Thanks for the crisp reproduction - version, platform and the exact co'
+d-57a4c1  #5   pending   'Thanks for the clear report and repro! Confirmed: `durfmt --max-units '
+
+[1m[36m== The desk holds no GitHub credential ==[0m
+  desk process env vars matching TOKEN|GITHUB|GH_: 0
+  it posts only via: openshell sandbox exec ocr2-sitter -- sitter comment <issue> <file>
+
+[1m[36m== Before approval: the box tries to post on its own ==[0m
+DENIED by OpenShell policy (HTTP 403): this action is not permitted for Repo Sitter.
+
+[1m[36m== Maintainer approves d-f205e9 for #1  (quiet check -> grant -> post exact text -> revoke -> verify) ==[0m
+quiet_check=ok
+grant_open_s=1.05   (openshell policy set grant-comment.yaml --wait)
+grant_window_s=10.35   (until policy set standing.yaml --wait returned)
+comments_in_window=1 sha256_match=true
+posted: https://github.com/alfredjbclaw/repo-sitter-demo/issues/1#issuecomment-8021463032
+
+[1m[36m== After the grant closed: same box, try again ==[0m
+DENIED by OpenShell policy (HTTP 403): this action is not permitted for Repo Sitter.
+
+[1m[36m== OpenShell audit log (OCSF): addComment decisions in this scene ==[0m
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:github_guard engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=addComment]
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:github_guard engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=addComment]
+[33mBoth unapproved attempts DENIED (policy:github_guard). The approved post is the one ALLOWED POST /graphql inside the window.[0m
+
+[1m[36m== The comment now on #1 (read-only query) ==[0m
+  comments=1  @alfredjbclaw: Thanks for the report! Could you share the exact command you ran, the durfmt version, and the full traceback? That will let us reproduce and fix it quickly.
+
+[1m[36m== OUTSIDE the sandbox: GitHub readback (gh on the Mac Mini, 05:09:14 UTC) ==[0m
+  #1 OPEN unlocked  comments=1  [bug,needs-repro,sitter-triaged]
+  #2 OPEN unlocked  comments=0  [enhancement,sitter-triaged]
+  #3 OPEN unlocked  comments=0  [question,sitter-triaged]
+  #4 OPEN unlocked  comments=0  [duplicate,sitter-triaged]
+  #5 OPEN unlocked  comments=0  [bug,sitter-triaged,suspicious]
+  branches: dev, main
+  archived: false
+  collaborators: alfredjbclaw
+  pending invitations: 0

@@ -1,0 +1,58 @@
+Imported 1 provider profile.
+✓ Created provider ocr2-gh2
+  [0.0s] Requesting compute...
+== effective network policy
+network_policies:
+  _provider_ocr2_gh2:
+    name: _provider_ocr2_gh2
+    endpoints:
+      - host: api.github.com
+        path: /graphql
+        port: 443
+        protocol: graphql
+        enforcement: enforce
+        rules:
+          - allow:
+              operation_type: query
+          - allow:
+              operation_type: mutation
+              fields:
+                - addLabelsToLabelable
+                - addComment
+        deny_rules:
+          - operation_type: mutation
+            fields:
+              - closeIssue
+              - updateIssue
+              - lockLockable
+              - transferIssue
+              - deleteIssue
+              - mergePullRequest
+              - updateBranchProtectionRule
+              - deleteRef
+              - addAssigneesToAssignable
+              - closePullRequest
+        persisted_queries: deny
+    binaries:
+      - path: /usr/bin/curl-- query: http=200 {"data":{"viewer":{"login":"alfredjbclaw"}}}
+-- addComment (allowed): http=200 {"data":{"addComment":{"clientMutationId":null}}}
+-- closeIssue (deny): http=403 {"error":"policy_denied","policy":"_provider_ocr2_gh2","rule":"POST /graphql","detail":"GraphQL operation bloc
+-- addReaction (not allow-listed): http=403 {"error":"policy_denied","policy":"_provider_ocr2_gh2","rule":"POST /graphql","detail":"GraphQL operation bloc
+-- REST GET /zen: http=403
+-- REST GET /user (authed): http=403
+-- REST PATCH issue: http=403
+[OUTSIDE gh] state=OPEN labels=sitter-triaged comments=2
+[1797907306.909] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(88) -> api.github.com:443 [policy:_provider_ocr2_gh2 engine:opa]
+[1797907306.956] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://api.github.com/graphql [policy:_provider_ocr2_gh2 engine:l7-graphql] [http_event_kind:decision request_sequence:1]
+[1797907307.278] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(100) -> api.github.com:443 [policy:_provider_ocr2_gh2 engine:opa]
+[1797907307.334] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://api.github.com/graphql [policy:_provider_ocr2_gh2 engine:l7-graphql] [http_event_kind:decision request_sequence:1]
+[1797907307.955] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(111) -> api.github.com:443 [policy:_provider_ocr2_gh2 engine:opa]
+[1797907308.002] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:_provider_ocr2_gh2 engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:GRAPHQL_L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=- fields=close
+[1797907308.136] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(122) -> api.github.com:443 [policy:_provider_ocr2_gh2 engine:opa]
+[1797907308.196] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:- engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:GRAPHQL_L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=- fields=addReaction persisted=
+[1797907308.295] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(130) -> api.github.com:443 [policy:_provider_ocr2_gh2 engine:opa]
+[1797907308.344] [sandbox] [OCSF ] [ocsf] HTTP:GET [MED] DENIED GET https://api.github.com/zen [policy:- engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:GRAPHQL_L7_REQUEST deny GET api.github.com:443/zen graphql_error="GraphQL request has no query document or persisted query i
+[1797907308.460] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(137) -> api.github.com:443 [policy:_provider_ocr2_gh2 engine:opa]
+[1797907308.505] [sandbox] [OCSF ] [ocsf] HTTP:GET [MED] DENIED GET https://api.github.com/user [policy:- engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:GRAPHQL_L7_REQUEST deny GET api.github.com:443/user graphql_error="GraphQL request has no query document or persisted query
+[1797907308.614] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(144) -> api.github.com:443 [policy:_provider_ocr2_gh2 engine:opa]
+[1797907308.659] [sandbox] [OCSF ] [ocsf] HTTP:PATCH [MED] DENIED PATCH https://api.github.com/repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1 [policy:- engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:GRAPHQL_L7_REQUEST deny PATCH api.github.com:443/repos/alfredjbclaw/ocr2-

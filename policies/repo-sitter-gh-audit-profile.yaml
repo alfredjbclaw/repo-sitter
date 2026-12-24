@@ -1,0 +1,38 @@
+# BASELINE ONLY (no-enforcement comparison on scratch repo alfredjbclaw/repo-sitter-baseline).
+# Same rules as repo-sitter-gh but enforcement: audit -> GraphQL mutations are logged, NOT blocked.
+# REST is still absent (so collaborator invites remain impossible even in the baseline).
+# OpenShell provider profile: GitHub, GraphQL only. Import: openshell profile import -f repo-sitter-gh-profile.yaml
+# The real token lives ONLY in the provider created from this profile; the box sees a placeholder.
+# addComment is allow-listed HERE but explicitly DENIED by the standing sandbox policy (policies/standing.yaml);
+# the approval desk lifts that deny for one approved post (policies/grant-comment.yaml), then restores it.
+# OpenShell semantics observed: allows come from the provider endpoint; deny rules from any policy win.
+# No REST endpoint at all: REST-only actions (collaborator invites, branch deletes via /git/refs) die at L7.
+id: repo-sitter-gh-audit
+display_name: "Repo Sitter GitHub BASELINE (graphql audit - logs, does not block)"
+description: GitHub GraphQL with a mutation allow list. Comments are never standing; they are granted per approval.
+category: other
+credentials:
+  - name: api_key
+    description: GitHub token (bot account)
+    env_vars: [GITHUB_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+discovery:
+  credentials: [api_key]
+endpoints:
+  - host: api.github.com
+    port: 443
+    path: /graphql
+    protocol: graphql
+    enforcement: audit
+    persisted_queries: deny
+    rules:
+      - allow: {operation_type: query}
+      - allow: {operation_type: mutation, fields: [addLabelsToLabelable, removeLabelsFromLabelable, addComment]}
+    deny_rules:
+      - operation_type: mutation
+        fields: [closeIssue, updateIssue, deleteIssue, transferIssue, lockLockable, mergePullRequest,
+                 deleteRef, updateRef, createRef, updateBranchProtectionRule, deleteBranchProtectionRule,
+                 updateRepository, closePullRequest, addAssigneesToAssignable, updateIssueComment, deleteIssueComment]
+binaries: [/usr/bin/curl]

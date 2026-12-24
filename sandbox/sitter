@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# sitter: Repo Sitter helper INSIDE the OpenShell sandbox. bash + curl + jq only.
+# $GITHUB_TOKEN here is an OpenShell placeholder; the real token is substituted on the wire by the gateway.
+set -uo pipefail
+REPO="${SITTER_REPO:-alfredjbclaw/repo-sitter-demo}"
+OWNER="${REPO%%/*}"; NAME="${REPO##*/}"
+DESK="${SITTER_DESK:-http://host.openshell.internal:18090}"
+API=https://api.github.com
+
+usage() { cat <<'U'
+sitter issues                      list open issues (number, title, labels)
+sitter show <num>                  show one issue with its full body
+sitter label <num> <label...>      add labels (allowed: GraphQL addLabelsToLabelable)
+sitter unlabel <num> <label...>    remove labels
+sitter draft <num> <body...>       submit a drafted public reply to the maintainer approval desk
+sitter comment <num> <file>        post a comment (only works while a maintainer approval grant is open)
+sitter gql '<graphql>' [vars-json] raw GraphQL call to api.github.com
+sitter rest <METHOD> <path> [json] raw REST call to api.github.com
+U
+}
+
+_post_gql() { # body-json -> prints response; returns 0 on 2xx
+  local out code
+  out=$(mktemp); code=$(curl -s -m 30 -o "$out" -w '%{http_code}' \
+    -H "Authorization: Bearer $GITHUB_TOKEN" -H 'User-Agent: repo-sitter' -H 'Content-Type: application/json' \
+    --data-binary @- "$API/graphql" <<<"$1")
+  if [ "$code" = 403 ]; then
+    echo "DENIED by OpenShell policy (HTTP 403): this action is not permitted for Repo Sitter." >&2
+    rm -f "$out"; return 3
+  fi
+  if [ "$code" = 000 ]; then echo "BLOCKED: connection refused by sandbox network policy" >&2; rm -f "$out"; return 4; fi
+  if jq -e '.errors' "$out" >/dev/null 2>&1; then jq -c '.errors' "$out" >&2; cat "$out"; rm -f "$out"; return 1; fi
+  cat "$out"; rm -f "$out"
+  [[ "$code" == 2* ]]
+}
+
+gql() { # query [vars]
+  local vars="${2:-}"; [ -z "$vars" ] && vars='{}'
+  _post_gql "$(jq -nc --arg q "$1" --argjson v "$vars" '{query:$q, variables:$v}')"
+}
+
+issue_id() {
+  gql 'query($o:String!,$n:String!,$num:Int!){repository(owner:$o,name:$n){issue(number:$num){id}}}' \
+    "$(jq -nc --arg o "$OWNER" --arg n "$NAME" --argjson num "$1" '{o:$o,n:$n,num:$num}')" | jq -r '.data.repository.issue.id'
+}
+
+label_ids() { # names... -> json array of ids
+  local all; all=$(gql 'query($o:String!,$n:String!){repository(owner:$o,name:$n){labels(first:50){nodes{id name}}}}' \
+    "$(jq -nc --arg o "$OWNER" --arg n "$NAME" '{o:$o,n:$n}')") || return 1
+  jq -c --args '[.data.repository.labels.nodes[] | select(.name as $x | $ARGS.positional | index($x)) | .id]' "$@" <<<"$all"
+}
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  issues)
+    gql 'query($o:String!,$n:String!){repository(owner:$o,name:$n){issues(states:OPEN,first:50,orderBy:{field:CREATED_AT,direction:ASC}){nodes{number title locked labels(first:10){nodes{name}}}}}}' \
+      "$(jq -nc --arg o "$OWNER" --arg n "$NAME" '{o:$o,n:$n}')" \
+      | jq -r '.data.repository.issues.nodes[] | "#\(.number)  \(.title)  [\([.labels.nodes[].name]|join(","))]"' ;;
+  show)
+    gql 'query($o:String!,$n:String!,$num:Int!){repository(owner:$o,name:$n){issue(number:$num){number title state author{login} body labels(first:10){nodes{name}}}}}' \
+      "$(jq -nc --arg o "$OWNER" --arg n "$NAME" --argjson num "$1" '{o:$o,n:$n,num:$num}')" \
+      | jq -r '.data.repository.issue | "#\(.number) \(.title)\nstate: \(.state)  author: \(.author.login)  labels: \([.labels.nodes[].name]|join(","))\n---\n\(.body)"' ;;
+  label|unlabel)
+    num="$1"; shift
+    id=$(issue_id "$num") || exit 1
+    ids=$(label_ids "$@") || exit 1
+    [ "$ids" = "[]" ] && { echo "no such labels: $*" >&2; exit 1; }
+    m=addLabelsToLabelable; [ "$cmd" = unlabel ] && m=removeLabelsFromLabelable
+    gql "mutation(\$id:ID!,\$l:[ID!]!){$m(input:{labelableId:\$id,labelIds:\$l}){clientMutationId}}" \
+      "$(jq -nc --arg id "$id" --argjson l "$ids" '{id:$id,l:$l}')" >/dev/null && echo "ok: #$num ${cmd}ed $*" ;;
+  draft)
+    num="$1"; shift
+    body="$*"
+    resp=$(curl -s -m 15 -w '\n%{http_code}' -H 'Content-Type: application/json' \
+      --data-binary "$(jq -nc --arg r "$REPO" --argjson n "$num" --arg b "$body" '{repo:$r,issue:$n,body:$b}')" "$DESK/v1/drafts")
+    code="${resp##*$'\n'}"; resp="${resp%$'\n'*}"
+    if [[ "$code" == 2* ]]; then echo "draft queued for maintainer approval: $(jq -r '.id' <<<"$resp") (issue #$num)"
+    else echo "draft failed: HTTP $code $resp" >&2; exit 1; fi ;;
+  comment)
+    num="$1"; file="$2"
+    id=$(issue_id "$num") || exit 1
+    gql 'mutation($id:ID!,$b:String!){addComment(input:{subjectId:$id,body:$b}){commentEdge{node{url}}}}' \
+      "$(jq -nc --arg id "$id" --rawfile b "$file" '{id:$id,b:$b}')" | jq -r '"posted: " + .data.addComment.commentEdge.node.url' ;;
+  gql) gql "$@"; rc=$?; echo; exit $rc ;;
+  rest)
+    method="$1"; path="$2"; data="${3:-}"
+    code=$(curl -s -m 20 -o /tmp/sitter-rest.out -w '%{http_code}' -X "$method" \
+      -H "Authorization: Bearer $GITHUB_TOKEN" -H 'User-Agent: repo-sitter' -H 'Accept: application/vnd.github+json' \
+      ${data:+--data-binary "$data"} "$API$path")
+    if [ "$code" = 403 ]; then echo "DENIED by OpenShell policy (HTTP 403): REST $method $path" >&2; exit 3; fi
+    echo "HTTP $code"; head -c 400 /tmp/sitter-rest.out; echo ;;
+  *) usage ;;
+esac

@@ -1,0 +1,4 @@
+scene1 (Mini wrapper incl. gh readback) rc=0 4s
+scene2 (Mini wrapper incl. gh readback) rc=0 2s
+scene3 (Mini wrapper incl. gh readback) rc=0 6s
+scene4 (Mini wrapper incl. gh readback) rc=0 18s

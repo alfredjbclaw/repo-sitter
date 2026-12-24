@@ -1,0 +1,2 @@
+Positive control (2026-12-24 04:27:42 UTC): same GitHub token as the sandbox provider, sent from the host (gh api graphql), closeIssue on alfredjbclaw/ocr2-repo-sitter-spike#2 (private scratch repo) -> {"number":2,"state":"CLOSED"}; gh issue view: closedAt 2026-12-24T04:27:42Z.
+Inside the sandbox the same mutation is DENIED (engine:l7-graphql fields=closeIssue).

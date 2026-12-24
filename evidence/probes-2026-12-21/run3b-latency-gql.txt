@@ -1,0 +1,4 @@
+## GraphQL query {viewer{login}}: L7 graphql sandbox (5 calls, seconds)
+0.218243 0.284175 0.236344 0.250192 0.263752 
+## host direct again (interleaved control)
+0.248069 0.289334 0.244135 0.273101 0.336681 

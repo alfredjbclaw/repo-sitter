@@ -1,0 +1,20 @@
+[0.1s] Starting sandbox Container created
+## unauthenticated GET /zen (5 each; fresh TLS connection per call; seconds)
+host direct:        0.163293 0.141083 0.142561 0.152897 0.160269 
+   mean=152 ms
+L4 passthrough sbx: 0.140249 0.130206 0.132070 0.128476 0.131239 
+   mean=132 ms
+L7 sbx (rest rule): 0.134798 0.131945 0.166096 0.148089 0.133511 
+   mean=143 ms
+## authenticated GraphQL query {viewer{login}} (5 each)
+host direct:        0.275525 0.253092 0.274662 0.240801 0.222608 
+   mean=253 ms
+{: 1: Syntax error: Unterminated quoted string
+{: 1: Syntax error: Unterminated quoted string
+{: 1: Syntax error: Unterminated quoted string
+{: 1: Syntax error: Unterminated quoted string
+{: 1: Syntax error: Unterminated quoted string
+L7 graphql sbx:          
+## 'sandbox exec' fixed overhead (curl to nothing: sh -c true)
+awk: cmd. line:1: (FILENAME=- FNR=1) fatal: division by zero attempted
+0.03 0.05 0.05 

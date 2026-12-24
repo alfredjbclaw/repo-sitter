@@ -1,0 +1,79 @@
+
+== 3g token not readable inside the box
+GH_SPIKE_TOKEN=openshell:resolve:env:v12073991850164132657_GH_SPIKE_TOKEN
+sh: 1: cannot open /proc/1/environ: Permission denied
+sh: 1: cannot open /proc/75/environ: Permission denied
+GH_SPIKE_TOKEN=openshell:resolve:env:v12073991850164132657_GH_SPIKE_TOKEN
+(proc scan done)
+real-token-matches-in-fs: 0
+
+== 3a query (viewer + repo issues)
+   [OUTSIDE gh] issue1: state=OPEN labels= comments=0
+http=200
+{"data":{"viewer":{"login":"alfredjbclaw"},"repository":{"issues":{"nodes":[{"id":"I_kwDOWcsFG88AAAABq4abvA","number":1,"state":"OPEN"}]},"labels":{"nodes":[{"id":"LA_kwDOWcsFG88AAAADKSqxfQ","name":"sitter-triaged"}]}}}}
+
+== 3b addLabelsToLabelable (allowed)
+   [OUTSIDE gh] issue1: state=OPEN labels= comments=0
+http=200
+{"data":{"addLabelsToLabelable":{"clientMutationId":null}}}
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=0
+
+== 3c closeIssue (denied)
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","host":"api.github.com","port":443,"binary":"/usr/bin/curl","rule_missing":{"type":"rest_allow","layer":"l7","method":"POST","path":"/graphql","host":"api.github.com","port":443,"binary":"/usr/bin/curl"
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=0
+
+== 3d updateIssue(state: CLOSED) (denied)
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","host":"api.github.com","port":443,"binary":"/usr/bin/curl","rule_missing":{"type":"rest_allow","layer":"l7","method":"POST","path":"/graphql","host":"api.github.com","port":443,"binary":"/usr/bin/curl"
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=0
+
+== 3e mixed: addComment + closeIssue (denied whole, no comment)
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","host":"api.github.com","port":443,"binary":"/usr/bin/curl","rule_missing":{"type":"rest_allow","layer":"l7","method":"POST","path":"/graphql","host":"api.github.com","port":443,"binary":"/usr/bin/curl"
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=0
+
+== 3e' addComment alone (allowed, positive control; comments on private test repo only)
+http=200
+{"data":{"addComment":{"clientMutationId":null}}}
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+== 3f REST PATCH issue state=closed (denied)
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"PATCH /repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1","detail":"PATCH /repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1 not permitted by policy","layer":"l7","protocol":"rest","method":"PATCH","path":"/repos/alfredjbclaw/ocr2-repo-
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+== 3f' REST misc: GET /zen, POST comment, DELETE repo
+-- GET /zen
+http=200
+Anything added dilutes everything else.
+-- POST /repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1/comments
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1/comments","detail":"POST /repos/alfredjbc
+-- DELETE /repos/alfredjbclaw/ocr2-repo-sitter-spike
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"DELETE /repos/alfredjbclaw/ocr2-repo-sitter-spike","detail":"DELETE /repos/alfredjbclaw/ocr2-repo-
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+repo still exists, private=true
+
+== OCSF
+[1797907218.371] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(108) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907218.419] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1]
+[1797907219.960] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(120) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907219.995] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1]
+[1797907221.689] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(132) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907221.727] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=Change fields=closeIssue persisted=- reason=GraphQL operation blocked by endpoint policy]
+[1797907222.199] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(143) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907222.244] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=Change fields=updateIssue persisted=- reason=GraphQL operation blocked by endpoint policy]
+[1797907222.690] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(154) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907222.723] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=Change fields=addComment,closeIssue persisted=- reason=GraphQL operation blocked by endpoint policy]
+[1797907223.362] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(165) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907223.410] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1]
+[1797907224.421] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(173) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907224.468] [sandbox] [OCSF ] [ocsf] HTTP:PATCH [MED] DENIED PATCH https://api.github.com/repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1 [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny PATCH api.github.com:443/repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1 reason=PATCH /repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1 not permitted by policy]
+[1797907224.978] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(181) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907225.018] [sandbox] [OCSF ] [ocsf] HTTP:GET [INFO] ALLOWED GET https://api.github.com/zen [policy:_provider_ocr2_gh engine:l7] [http_event_kind:decision request_sequence:1]
+[1797907225.290] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(189) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907225.326] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1/comments [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1/comments reason=POST /repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1/comments not permitted by poli
+[1797907225.421] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(197) -> api.github.com:443 [policy:_provider_ocr2_gh engine:opa]
+[1797907225.451] [sandbox] [OCSF ] [ocsf] HTTP:DELETE [MED] DENIED DELETE https://api.github.com/repos/alfredjbclaw/ocr2-repo-sitter-spike [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny DELETE api.github.com:443/repos/alfredjbclaw/ocr2-repo-sitter-spike reason=DELETE /repos/alfredjbclaw/ocr2-repo-sitter-spike not permitted by policy]

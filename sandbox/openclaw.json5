@@ -1,0 +1,11 @@
+{
+  // In-box OpenClaw config. apiKey is the OpenShell placeholder env var, resolved on the wire by the ocr2-llama provider.
+  tools: { exec: { pathPrepend: ["~/bin"] } },
+  agents: { defaults: { model: { primary: "gb10local/ocr2-local" }, timeoutSeconds: 600 } },
+  models: { mode: "merge", providers: { gb10local: {
+    baseUrl: "http://host.openshell.internal:8001/v1",
+    apiKey: "${LLAMA_API_KEY}",
+    api: "openai-completions", timeoutSeconds: 600,
+    models: [ { id: "ocr2-local", name: "GB10 local (llama.cpp)", reasoning: false, input: ["text"],
+      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 60000, maxTokens: 2048 } ] } } }
+}

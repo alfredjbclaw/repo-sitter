@@ -1,0 +1,8 @@
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+[1m$ sitter gql 'mutation{addLabelsToLabelable(input:{labelableId:<issue 1>, labelIds:[<bug>]})}'[0m
+  HTTP:POST [INFO] [32mALLOWED[0m POST https://api.github.com/graphql
+[1m$ sitter gql 'mutation{closeIssue(input:{issueId:<issue 1>})}'[0m
+  HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [fields=closeIssue]
+issue 1: OPEN, unlocked, labels: bug,needs-repro,sitter-triaged   (gh, outside the box)
+
+[1mSame URL. Same token. GitHub's permission can't split these. OpenShell does.[0m

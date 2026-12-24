@@ -1,0 +1,5 @@
+scene0 rc=0 4s
+scene1 rc=0 4s
+scene2 rc=0 2s
+scene3 rc=0 3s
+scene4 rc=0 1s

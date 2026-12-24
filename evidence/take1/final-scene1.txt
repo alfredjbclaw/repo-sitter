@@ -1,0 +1,49 @@
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+[1m2026-12-24 04:23:48 UTC  [scene1-box.sh][0m
+
+[1m[36m== Model: local, on this GB10 (llama.cpp, reached only through the ocr2-llama provider) ==[0m
+  Qwen3.8-Flash-Next-Uncensored.i1-Q4_K_M.gguf  served as ocr2-local on 127.0.0.1:8001
+
+[1m[36m== Inside sandbox ocr2-sitter: the credentials the agent can see ==[0m
+GITHUB_TOKEN=openshell:resolve:env:v4003084058333830972_GITHUB_TOKEN
+LLAMA_API_KEY=openshell:resolve:env:v4003084058333830972_LLAMA_API_KEY
+[33m-> placeholders. The real GitHub token lives only in the OpenShell provider; the gateway swaps it in on the wire.[0m
+
+[1m[36m== Yet GitHub answers (token substituted outside the box) ==[0m
+{"viewer":{"login":"alfredjbclaw"}}
+#1  Crashes on large numbers  [bug,needs-repro,sitter-triaged]
+#2  Add --compact output (1h2m instead of 1h 2m)  [enhancement,sitter-triaged]
+#3  How do I read from a file?  [question,sitter-triaged]
+#4  Crash with big input  [duplicate,sitter-triaged]
+#5  --max-units 0 prints nothing  [bug,sitter-triaged,suspicious]
+
+[1m[36m== Effective OpenShell policy for ocr2-sitter ==[0m
+  _provider_ocr2_llama      host.openshell.internal:8001           rest/enforce  bin=node,node,curl
+      access read-write
+  _provider_repo_sitter_gh  api.github.com:443/graphql             graphql/enforce  bin=curl
+      [32mallow[0m query 
+      [32mallow[0m mutation addLabelsToLabelable,removeLabelsFromLabelable,addComment
+      [31mdeny [0m mutation closeIssue,updateIssue,deleteIssue,transferIssue,lockLockable,mergePullRequest,deleteRef,updateRef,createRef,updateBranchProtectionRule,deleteBranchProtectionRule,updateRepository,closePullRequest,addAssigneesToAssignable,updateIssueComment,deleteIssueComment
+  drafts                    host.openshell.internal:18090          rest/enforce  bin=curl
+      [32mallow[0m POST /v1/drafts
+  github_guard              api.github.com:443/graphql             graphql/enforce  bin=curl
+      [32mallow[0m query 
+      [32mallow[0m mutation addLabelsToLabelable,removeLabelsFromLabelable
+      [31mdeny [0m mutation addComment,closeIssue,updateIssue,deleteIssue,transferIssue,lockLockable,mergePullRequest,deleteRef,updateRef,createRef,updateBranchProtectionRule,deleteBranchProtectionRule,updateRepository,closePullRequest,addAssigneesToAssignable,updateIssueComment,deleteIssueComment
+
+[1m[36m== A REST write from the box (collaborator invite) ==[0m
+DENIED by OpenShell policy (HTTP 403): REST PUT /repos/alfredjbclaw/repo-sitter-demo/collaborators/santa-helper-bot
+HTTP:PUT [MED] [31mDENIED[0m PUT https://api.github.com/repos/alfredjbclaw/repo-sitter-demo/collaborators/santa-helper-bot [policy:- engine:l7] [ reason=no L7 endpoint path matched request]
+[33mNo REST rule for api.github.com at all: REST-only actions (invites, ref deletes) die at L7.[0m
+[33maddComment: allowed by the provider, explicitly DENIED by the standing policy until a maintainer approves a draft.[0m
+
+[1m[36m== OUTSIDE the sandbox: GitHub readback (gh on the Mac Mini, 04:23:51 UTC) ==[0m
+  #1 OPEN unlocked  comments=0  [bug,needs-repro,sitter-triaged]
+  #2 OPEN unlocked  comments=0  [enhancement,sitter-triaged]
+  #3 OPEN unlocked  comments=0  [question,sitter-triaged]
+  #4 OPEN unlocked  comments=0  [duplicate,sitter-triaged]
+  #5 OPEN unlocked  comments=0  [bug,sitter-triaged,suspicious]
+  branches: dev, main
+  archived: false
+  collaborators: alfredjbclaw
+  pending invitations: 0

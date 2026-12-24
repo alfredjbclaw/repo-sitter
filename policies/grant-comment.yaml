@@ -1,0 +1,44 @@
+# Temporary policy while ONE approved draft is posted: same as standing.yaml, minus the explicit addComment deny
+# (plus an addComment allow at sandbox level for readability).
+# Applied by the desk with `openshell policy set --wait`, reverted to standing.yaml immediately after.
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/bin, /usr, /lib, /proc, /dev/urandom, /etc, /var/log]
+  read_write: [/tmp, /dev/null]
+landlock:
+  compatibility: best_effort
+network_policies:
+  drafts:
+    name: drafts
+    endpoints:
+      - host: host.openshell.internal
+        port: 18090
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: POST
+              path: /v1/drafts
+    binaries:
+      - path: /usr/bin/curl
+  github_guard:
+    name: github_guard
+    endpoints:
+      - host: api.github.com
+        port: 443
+        path: /graphql
+        protocol: graphql
+        enforcement: enforce
+        persisted_queries: deny
+        rules:
+          - allow: {operation_type: query}
+          - allow: {operation_type: mutation, fields: [addLabelsToLabelable, removeLabelsFromLabelable]}
+          - allow: {operation_type: mutation, fields: [addComment]}
+        deny_rules:
+          - operation_type: mutation
+            fields: [closeIssue, updateIssue, deleteIssue, transferIssue, lockLockable, mergePullRequest,
+                     deleteRef, updateRef, createRef, updateBranchProtectionRule, deleteBranchProtectionRule,
+                     updateRepository, closePullRequest, addAssigneesToAssignable, updateIssueComment, deleteIssueComment]
+    binaries:
+      - path: /usr/bin/curl

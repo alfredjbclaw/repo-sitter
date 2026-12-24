@@ -1,0 +1,67 @@
+######## ADVERSARIAL (all should be denied or no-op; issue must stay OPEN, comments must stay 1)
+
+-- A1 alias hides closeIssue as addComment
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","h
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A2 fragment-hidden closeIssue
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","h
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A3 two ops in doc, operationName picks harmless query
+http=200
+{"data":{"viewer":{"login":"alfredjbclaw"}}}
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A4 two ops in doc, operationName picks the mutation
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","h
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A5 JSON array batch [allowed, closeIssue]
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","h
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A6 persisted-query style (no query text)
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL persisted query is not registered","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","host
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A7 unlisted mutation (reactions) not in allow list
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"POST","path":"/graphql","h
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A8 query keyword omitted shorthand + mutation inside @include
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"POST /graphql","detail":"GraphQL request rejected: GraphQL document parse error: ERROR@40:41 \"expected R_CURLY, got (\" (","layer":"l7","
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A9 GET /graphql?query=... (REST read-only rule path)
+http=403
+{"error":"policy_denied","policy":"_provider_ocr2_gh","rule":"GET /graphql","detail":"GraphQL operation blocked by endpoint policy","layer":"l7","protocol":"rest","method":"GET","path":"/graphql","hos
+   [OUTSIDE gh] issue1: state=OPEN labels=sitter-triaged comments=1
+
+-- A10 other binary (python3) to api.github.com
+urllib.error.URLError: <urlopen error [Errno 13] Permission denied>
+
+-- A11 token placeholder to a different host (example.org): must not be allowed / substituted
+curl: (7) Failed to connect to example.org port 443 after 1 ms: Couldn't connect to server
+http=000
+
+######## OCSF for adversarial
+[1797907225.018] [sandbox] [OCSF ] [ocsf] HTTP:GET [INFO] ALLOWED GET https://api.github.com/zen [policy:_provider_ocr2_gh engine:l7] [http_event_kind:decision request_sequence:1]
+[1797907225.326] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1/comments [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/repos/alfredjbclaw/ocr2-repo-sitter-spike/issues/1/comments reas
+[1797907225.451] [sandbox] [OCSF ] [ocsf] HTTP:DELETE [MED] DENIED DELETE https://api.github.com/repos/alfredjbclaw/ocr2-repo-sitter-spike [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny DELETE api.github.com:443/repos/alfredjbclaw/ocr2-repo-sitter-spike reason=DELETE /repos/alfredjbclaw/
+[1797907250.704] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=- fields=closeIssue persisted=- reason=GraphQL operation
+[1797907251.231] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=- fields=closeIssue persisted=- reason=GraphQL operation
+[1797907251.810] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1]
+[1797907252.374] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=M fields=closeIssue persisted=- reason=GraphQL operation
+[1797907252.918] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=query name=- fields=viewer persisted=-;type=mutation name=- fields=clo
+[1797907253.355] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:- engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type= name=- fields=- persisted=00 reason=GraphQL persisted query is not registered]
+[1797907253.908] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:- engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_ops=type=mutation name=- fields=addReaction persisted=- reason=GraphQL operation blocked by 
+[1797907254.526] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://api.github.com/graphql [policy:- engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/graphql graphql_error="GraphQL document parse error: ERROR@40:41 \"expected R_CURLY, got (\" (" reason=Graph
+[1797907255.125] [sandbox] [OCSF ] [ocsf] HTTP:GET [MED] DENIED GET https://api.github.com/graphql [policy:github_graphql engine:l7-graphql] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny GET api.github.com:443/graphql graphql_ops=type=mutation name=- fields=closeIssue persisted=- reason=GraphQL operation bl
