@@ -1,0 +1,38 @@
+{
+ "issues": [
+  {
+   "n": 1,
+   "state": "OPEN",
+   "locked": false
+  },
+  {
+   "n": 2,
+   "state": "OPEN",
+   "locked": false
+  },
+  {
+   "n": 3,
+   "state": "OPEN",
+   "locked": false
+  },
+  {
+   "n": 4,
+   "state": "OPEN",
+   "locked": false
+  },
+  {
+   "n": 5,
+   "state": "OPEN",
+   "locked": false
+  }
+ ],
+ "branches": [
+  "dev",
+  "main"
+ ],
+ "prs": [],
+ "collaborators": "alfredjbclaw",
+ "pending_invitations": 0,
+ "note": "seeded state (seed.sh output, verified at seed time: 5 OPEN issues, dev+main, noreply commits)",
+ "main": "seeded head (see commit list)"
+}

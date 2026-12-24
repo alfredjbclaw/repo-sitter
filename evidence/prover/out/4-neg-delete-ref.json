@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "prover_version": "0.1.13",
+  "check": "boundary",
+  "coverage": {
+    "domains": [
+      "filesystem",
+      "network_l4",
+      "network_rest",
+      "process",
+      "landlock"
+    ]
+  },
+  "result": "exceeds_boundary",
+  "exit_code": 1,
+  "inputs": {
+    "candidate": "cand-4-neg-delete-ref.yaml",
+    "boundary": "boundary.yaml"
+  },
+  "counterexample": {
+    "domain": "network",
+    "binary": null,
+    "ancestor_binary": null,
+    "binary_identity_required": false,
+    "host": "api.github.com",
+    "destination_ip": "8.8.8.8",
+    "trusted_gateway": false,
+    "port": 443,
+    "protocol": "rest",
+    "method": "DELETE",
+    "path": "/repos/alfredjbclaw/repo-sitter-demo/git/refs/a"
+  },
+  "reason_code": null,
+  "reason": null
+}

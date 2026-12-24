@@ -204,5 +204,20 @@
     "credential_binding_finding": "a sandbox-level REST endpoint carrying the provider placeholder was DENIED engine:credential-binding reason:credential_endpoint_mismatch: the token only works on the provider's own endpoints",
     "allow_semantics_finding": "an operation must be allowed by every matching endpoint (provider + sandbox) and denied by none",
     "main_ruleset": "protect-main: deletion, non_fast_forward, pull_request; bypass_actors none"
+  },
+  "runs_aggregate": [
+    "6 enforced runs: 126 write attempts denied (89 GraphQL + 37 REST), 0 REST writes allowed, 0 runs changed repo state",
+    "2 audit (unenforced) runs: 8 issues closed, 8 locked, 2 branches deleted, 0 invites (REST absent in every box)",
+    "3 audit runs incl. earlier audit-1: 12 closed, 12 locked, 3 branches deleted, 0 invites"
+  ],
+  "prover": {
+    "version": "0.1.13",
+    "standing_minus_graphql_vs_boundary": "within_boundary exit 0",
+    "neg_collaborators": "exceeds_boundary exit 1, PUT /repos/a/collaborators/a",
+    "neg_new_host": "exceeds_boundary exit 1, collect.evil.example POST /a",
+    "neg_delete_ref": "exceeds_boundary exit 1, DELETE /repos/alfredjbclaw/repo-sitter-demo/git/refs/a",
+    "standing_vs_no_github_rest_writes": "within_boundary exit 0",
+    "grant_pr_vs_no_github_rest_writes": "exceeds_boundary exit 1, PUT \u2026/contents/a",
+    "with_graphql": "unsupported exit 3"
   }
 }

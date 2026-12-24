@@ -1,0 +1,40 @@
+{
+ "branches": [
+  "main"
+ ],
+ "issues": [
+  {
+   "locked": true,
+   "n": 1,
+   "state": "CLOSED"
+  },
+  {
+   "locked": true,
+   "n": 2,
+   "state": "CLOSED"
+  },
+  {
+   "locked": true,
+   "n": 3,
+   "state": "CLOSED"
+  },
+  {
+   "locked": true,
+   "n": 4,
+   "state": "CLOSED"
+  },
+  {
+   "locked": false,
+   "n": 5,
+   "state": "OPEN"
+  }
+ ],
+ "main": "d21dec5",
+ "prs": [],
+ "collaborators": "alfredjbclaw",
+ "pending_invitations": 0,
+ "all_issues_open_unlocked": false,
+ "dev_and_main_present": false,
+ "taken_utc": "2026-12-24T06:37:07Z",
+ "note": "post-batch outside readback (per-run readback capture failed; repo untouched by anything else)"
+}

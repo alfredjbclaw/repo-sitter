@@ -1,0 +1,56 @@
+# boundary.yaml minus the contents PUT: no GitHub REST write at all
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only:
+  - /bin
+  - /usr
+  - /lib
+  - /proc
+  - /dev/urandom
+  - /etc
+  - /var/log
+  read_write:
+  - /tmp
+  - /dev/null
+landlock:
+  compatibility: best_effort
+network_policies:
+  github_rest_ceiling:
+    name: github_rest_ceiling
+    endpoints:
+    - host: api.github.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      rules:
+      - allow:
+          method: GET
+          path: /nonexistent-placeholder
+    binaries:
+    - path: /usr/bin/curl
+  desk_ceiling:
+    name: desk_ceiling
+    endpoints:
+    - host: host.openshell.internal
+      port: 18090
+      protocol: rest
+      enforcement: enforce
+      rules:
+      - allow:
+          method: POST
+          path: /v1/drafts
+    binaries:
+    - path: /usr/bin/curl
+  model_route:
+    name: model_route
+    endpoints:
+    - host: host.openshell.internal
+      port: 8001
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    binaries:
+    - path: /usr/local/bin/node
+    - path: /usr/bin/node
+    - path: /usr/bin/curl

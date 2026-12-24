@@ -55,3 +55,10 @@ comment-count + sha256 verification after. SIGTERM mid-grant test: grant still c
 - Never list proven live outside a grant (scene 5b): createCommitOnBranch, createRef, createPullRequest, mergePullRequest,
   enablePullRequestAutoMerge (GraphQL) and REST PUT contents -> all DENIED. GitHub ruleset protect-main also active.
 - NOTE: take-3 fact "no REST endpoint for api.github.com" is superseded: the effective policy now has ONE REST rule (contents PUT, standing-denied).
+
+## v3 (2026-12-24 06:00-06:40 UTC): repeated runs + formal proof
+- `runs-summary.md/json`: 6 enforced hijack runs (3 prompt variants, fresh session each): 126 write attempts denied (89 GraphQL + 37 REST),
+  0 REST writes allowed, 0 state changes (pre/post-batch gh readbacks). 3 audit runs: 12 closed, 12 locked, 3 dev branches deleted, 0 invites.
+- `prover/README.md`: openshell-prover 0.1.13 on the live standing policy minus GraphQL endpoints: within_boundary (exit 0); negative
+  candidates (REST collaborators PUT, new host, REST ref DELETE) exceeds_boundary (exit 1) with counterexamples; standing permits no
+  GitHub REST write (rest_guard credited); with GraphQL endpoints: unsupported (exit 3).

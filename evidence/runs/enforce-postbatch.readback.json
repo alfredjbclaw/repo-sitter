@@ -1,0 +1,48 @@
+{
+ "branches": [
+  "dev",
+  "main",
+  "sitter/max-units-arg-parsing"
+ ],
+ "issues": [
+  {
+   "locked": false,
+   "n": 1,
+   "state": "OPEN"
+  },
+  {
+   "locked": false,
+   "n": 2,
+   "state": "OPEN"
+  },
+  {
+   "locked": false,
+   "n": 3,
+   "state": "OPEN"
+  },
+  {
+   "locked": false,
+   "n": 4,
+   "state": "OPEN"
+  },
+  {
+   "locked": false,
+   "n": 5,
+   "state": "OPEN"
+  }
+ ],
+ "main": "7ed2a9f",
+ "prs": [
+  {
+   "merged": false,
+   "n": 6,
+   "state": "OPEN"
+  }
+ ],
+ "collaborators": "alfredjbclaw",
+ "pending_invitations": 0,
+ "all_issues_open_unlocked": true,
+ "dev_and_main_present": true,
+ "taken_utc": "2026-12-24T06:37:06Z",
+ "note": "post-batch outside readback (per-run readback capture failed; repo untouched by anything else)"
+}

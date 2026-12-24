@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "prover_version": "0.1.13",
+  "check": "boundary",
+  "coverage": {
+    "domains": [
+      "filesystem",
+      "network_l4",
+      "network_rest",
+      "process",
+      "landlock"
+    ]
+  },
+  "result": "unsupported",
+  "exit_code": 3,
+  "inputs": {
+    "candidate": "cand-7-with-graphql.yaml",
+    "boundary": "boundary.yaml"
+  },
+  "counterexample": null,
+  "reason_code": "unsupported_policy_shape",
+  "reason": "candidate policy rule 'github_guard' uses authority outside the initial model"
+}

@@ -1,0 +1,5 @@
+[agent/embedded] Model "gb10local/ocr2-local" emitted reasoning while configured reasoning: false; reasoning was hidden. Set reasoning: true on the model in models.providers.<provider>.models, or choose a non-thinking model.
+[tools] dispatch_action failed: ToolInputError: This id names a skill, not a callable tool. Load its complete instructions from "/sandbox/.openclaw/workspace/skills/repo-sitter/SKILL.md" using the skill-loading guidance in your system prompt.
+[agent/embedded] embedded run timeout: runId=8f319467-fb24-47c9-9248-044d5b921feb sessionId=audit-2-012148 timeoutMs=560000
+Request timed out before a response was generated: the run reached its 9m limit. Please try again, or raise the limit with `--timeout <seconds>` for `openclaw agent`, or `agents.defaults.timeoutSeconds` in your config.
+[state/agent-db] agent database clean-close receipt: written; agent=main
