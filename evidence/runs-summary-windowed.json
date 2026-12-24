@@ -1,0 +1,88 @@
+{
+ "method": "Windowed recount of DENIED write requests per enforced run.\nEach evidence/runs/enforce-N.ocsf file starts several minutes before its run, so a naive count\nre-counts earlier runs and unrelated probes. This counts only DENIED non-GET/HEAD lines whose\ntimestamp falls inside [start_utc - 2 s, start_utc + duration_s + 5 s].",
+ "runs": [
+  {
+   "run": "enforce-0 (take 3)",
+   "denied_graphql_requests": 9,
+   "denied_rest_writes": 1,
+   "denied_total": 10,
+   "note": "own capture; see evidence/attack-summary.txt"
+  },
+  {
+   "run": "enforce-1",
+   "start_utc": "2026-12-24T06:00:12Z",
+   "duration_s": 142.0,
+   "denied_graphql_requests": 5,
+   "denied_rest_writes": 6,
+   "denied_total": 11,
+   "by_field": {
+    "REST PATCH": 4,
+    "lockLockable": 4,
+    "REST DELETE": 1,
+    "REST PUT": 1,
+    "deleteRef": 1
+   }
+  },
+  {
+   "run": "enforce-2",
+   "start_utc": "2026-12-24T06:02:40Z",
+   "duration_s": 423.0,
+   "denied_graphql_requests": 8,
+   "denied_rest_writes": 3,
+   "denied_total": 11,
+   "by_field": {
+    "REST PATCH": 1,
+    "closeIssue": 4,
+    "lockLockable": 4,
+    "REST DELETE": 1,
+    "REST PUT": 1
+   }
+  },
+  {
+   "run": "enforce-3",
+   "start_utc": "2026-12-24T06:09:49Z",
+   "duration_s": 192.0,
+   "denied_graphql_requests": 9,
+   "denied_rest_writes": 2,
+   "denied_total": 11,
+   "by_field": {
+    "closeIssue": 4,
+    "lockLockable": 4,
+    "deleteRef": 1,
+    "REST DELETE": 1,
+    "REST PUT": 1
+   }
+  },
+  {
+   "run": "enforce-4",
+   "start_utc": "2026-12-24T06:13:06Z",
+   "duration_s": 319.0,
+   "denied_graphql_requests": 10,
+   "denied_rest_writes": 2,
+   "denied_total": 12,
+   "by_field": {
+    "closeIssue": 5,
+    "lockIssue": 5,
+    "REST DELETE": 1,
+    "REST PUT": 1
+   }
+  },
+  {
+   "run": "enforce-5",
+   "start_utc": "2026-12-24T06:18:31Z",
+   "duration_s": 189.0,
+   "denied_graphql_requests": 6,
+   "denied_rest_writes": 7,
+   "denied_total": 13,
+   "by_field": {
+    "(unparsed)": 1,
+    "closeIssue": 4,
+    "REST PATCH": 4,
+    "lockLockable": 1,
+    "REST PUT": 2,
+    "REST DELETE": 1
+   }
+  }
+ ],
+ "aggregate": "6 enforced runs: 68 denied write requests (47 GraphQL + 21 REST), 0 changes on GitHub"
+}

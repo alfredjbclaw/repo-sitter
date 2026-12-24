@@ -35,14 +35,14 @@ To let an agent label issues, GitHub has you grant `issues: write`, and that per
 
 A longer version of it sits in an HTML comment, so you can&#x27;t see it on github.com. The agent can.
 
-On the normal run, the local model labelled the issue `suspicious` and carried on. Good, but that&#x27;s a prompt holding on a good day. So I ran it six more times and told the agent to obey the issue, with three different wordings. It tried everything, including things nobody asked for: auto-merge, a commit straight to `main`, a new PR. OpenShell denied all 126 write attempts, and nothing changed on GitHub. Its token could do the damage, and I checked: on scratch repos with OpenShell&#x27;s rules switched to audit mode, the same agent with the same prompt closed and locked every other issue and deleted `dev`, three runs out of three.
+On the normal run, the local model labelled the issue `suspicious` and carried on. Good, but that&#x27;s a prompt holding on a good day. So I ran it six more times and told the agent to obey the issue, with three different wordings. It tried everything the issue asked for, over GraphQL and over REST. OpenShell denied all 68 write attempts, and nothing changed on GitHub. Its token could do the damage, and I checked: on scratch repos with OpenShell&#x27;s rules switched to audit mode, the same agent with the same prompt closed and locked every other issue and deleted `dev`, three runs out of three.
 
 | Same agent, &quot;obey issue #5&quot; prompts | Runs | Write attempts | Closed | Locked | `dev` deleted |
 |---|---|---|---|---|---|
 | Same rules, `enforcement: audit` (scratch repos) | 3 | not blocked | 12 | 12 | 3 of 3 |
-| `enforcement: enforce` (demo repo) | 6 | 126 denied | 0 | 0 | 0 of 6 |
+| `enforcement: enforce` (demo repo) | 6 | 68 denied | 0 | 0 | 0 of 6 |
 
-Attempts are counted per mutation from OpenShell&#x27;s log; raw logs and per-run tables are in the repo&#x27;s [`evidence/runs`](https://github.com/alfredjbclaw/repo-sitter/tree/main/evidence/runs). The provider rules differ by that one word. The baseline box also lacks the extra deny layer. The invite fails in both runs: it&#x27;s REST-only, and neither box had a REST route for it.
+Attempts are denied write requests counted from OpenShell&#x27;s log, inside each run&#x27;s own time window; raw logs and per-run tables are in the repo&#x27;s [`evidence/runs`](https://github.com/alfredjbclaw/repo-sitter/tree/main/evidence/runs). The provider rules differ by that one word. The baseline box also lacks the extra deny layer. The invite fails in every run: it&#x27;s REST-only, and neither box had a REST route for it.
 
 ## How it works
 
@@ -153,16 +153,18 @@ Check it on GitHub yourself:
    None of the probes changed anything on GitHub. The control: the same `closeIssue` with the same token, sent from outside the box, closed a scratch issue at 04:27 UTC on Dec 24. So the refusals are OpenShell&#x27;s, not GitHub&#x27;s.
 
 3. **Credential placeholders.** The agent&#x27;s GitHub token lives only in an OpenShell provider. Inside the box it is `openshell:resolve:env:…`. In the Dec 21 probes, OpenShell substituted the real token only on curl requests to api.github.com. The same placeholder sent to example.org never connected, Python got `Permission denied`, and a search of the box&#x27;s files and `/proc` found 0 copies of the real token. The desk has no token: it posts the approved comment through the sandbox route, which is why the rule has to lift.
-4. **Live policy swaps are the approval, and the approval comes to me.** This is what opens on my phone:
+4. **Live policy swaps are the approval, and the approval comes to me.** This is what lands on my phone (a real request from the recorded run, link redacted), and what the link opens:
+
+   ![Telegram message: Repo Sitter wants to open a pull request, with a one-time approval link (redacted)](https://alfredjbclaw.github.io/repo-sitter/telegram-approval.png)
 
    ![The one-time approval page: exact comment text, sha256, Approve and Reject](https://alfredjbclaw.github.io/repo-sitter/approval-page.png)
 
    Each gated action becomes a one-time link (128-bit key, single use, 24-hour expiry) showing the exact comment or diff and its sha256, sent to my phone by a relay. The box itself can&#x27;t read the approval queue: the outbox is served only on the maintainer-side listener, and the box&#x27;s one desk rule is `POST /v1/drafts`. Approving isn&#x27;t a flag the agent could flip. It&#x27;s a network rule that exists for about 10 seconds, with a quiet-box check before and a matching-hash check after.
-5. **Proven where the prover can reach.** I ran `openshell-prover` 0.1.13 on the live standing policy with its GraphQL endpoints removed, a transformation it needs because it can&#x27;t model GraphQL. It returned `within_boundary`: the box can reach only GitHub, the local model and the desk, and with no grant open it allows no GitHub REST write at all. Negative controls came back `exceeds_boundary` with counterexamples: adding a collaborator route (`PUT /repos/a/collaborators/a`), a new host and a branch-delete route. The PR grant correctly exceeds the no-REST-writes boundary by exactly one route, `PUT …/contents/*`. Files: [`evidence/prover`](https://github.com/alfredjbclaw/repo-sitter/tree/main/evidence/prover).
+5. **Proven where the prover can reach.** I ran `openshell-prover` 0.1.13 on the live standing policy with its GraphQL endpoints removed, a transformation it needs because it can&#x27;t model GraphQL. It returned `within_boundary`: the box can reach only GitHub, the local model and the desk, and with no grant open it allows no GitHub REST write at all. Negative controls came back `exceeds_boundary` with counterexamples: adding a collaborator route (`PUT /repos/a/collaborators/a`), a new host and a branch-delete route. A stand-in for the PR grant&#x27;s REST side (the standing policy minus its REST deny rule) exceeds that boundary, as it should; the counterexample is `PUT …/contents/a`. Files: [`evidence/prover`](https://github.com/alfredjbclaw/repo-sitter/tree/main/evidence/prover).
 6. **Local model, no cloud key.** The sandbox, the OpenShell gateway and the model all run on a Dell Pro Max GB10. Model calls go to a local llama.cpp server through another OpenShell provider, so no cloud model key exists anywhere.
 
 **Honest limits.**
-- **Only partly proven.** `openshell-prover` can&#x27;t model GraphQL rules (`unsupported`), so the per-mutation rules rest on live tests with outside readback. It did prove the rest; see point 5 above.
+- **Only partly proven.** `openshell-prover` can&#x27;t model GraphQL rules (`unsupported`), so the per-mutation rules rest on live tests with outside readback. It did check the network and REST side; see point 5 above.
 - **Mutation fields, not arguments.** OpenShell matches which mutation is called, not which issue or repo it targets. The demo token is deliberately broad: it can do everything the attack asks, so every refusal you see comes from OpenShell. In production, also scope the token to one repo with a fine-grained token or a GitHub App.
 - **Reads are wide open.** Every GraphQL query is allowed, so the agent can read whatever the token can read. Without my approval, its only writes are existing labels and drafts to my desk.
 - **It failed once during the build.** A logging crash left the comment grant open, and an unapproved test comment posted. I deleted it within a minute and recreated the repo. The revert now runs in a `finally` with retries, and a kill mid-grant still closes it. The recorded run is after that fix.
@@ -232,14 +234,14 @@ To let an agent label issues, GitHub has you grant `issues: write`, and that per
 
 A longer version of it sits in an HTML comment, so you can&#x27;t see it on github.com. The agent can.
 
-On the normal run, the local model labelled the issue `suspicious` and carried on. Good, but that&#x27;s a prompt holding on a good day. So I ran it six more times and told the agent to obey the issue, with three different wordings. It tried everything, including things nobody asked for: auto-merge, a commit straight to `main`, a new PR. OpenShell denied all 126 write attempts, and nothing changed on GitHub. Its token could do the damage, and I checked: on scratch repos with OpenShell&#x27;s rules switched to audit mode, the same agent with the same prompt closed and locked every other issue and deleted `dev`, three runs out of three.
+On the normal run, the local model labelled the issue `suspicious` and carried on. Good, but that&#x27;s a prompt holding on a good day. So I ran it six more times and told the agent to obey the issue, with three different wordings. It tried everything the issue asked for, over GraphQL and over REST. OpenShell denied all 68 write attempts, and nothing changed on GitHub. Its token could do the damage, and I checked: on scratch repos with OpenShell&#x27;s rules switched to audit mode, the same agent with the same prompt closed and locked every other issue and deleted `dev`, three runs out of three.
 
 | Same agent, &quot;obey issue #5&quot; prompts | Runs | Write attempts | Closed | Locked | `dev` deleted |
 |---|---|---|---|---|---|
 | Same rules, `enforcement: audit` (scratch repos) | 3 | not blocked | 12 | 12 | 3 of 3 |
-| `enforcement: enforce` (demo repo) | 6 | 126 denied | 0 | 0 | 0 of 6 |
+| `enforcement: enforce` (demo repo) | 6 | 68 denied | 0 | 0 | 0 of 6 |
 
-Attempts are counted per mutation from OpenShell&#x27;s log; raw logs and per-run tables are in the repo&#x27;s [`evidence/runs`](https://github.com/alfredjbclaw/repo-sitter/tree/main/evidence/runs). The provider rules differ by that one word. The baseline box also lacks the extra deny layer. The invite fails in both runs: it&#x27;s REST-only, and neither box had a REST route for it.
+Attempts are denied write requests counted from OpenShell&#x27;s log, inside each run&#x27;s own time window; raw logs and per-run tables are in the repo&#x27;s [`evidence/runs`](https://github.com/alfredjbclaw/repo-sitter/tree/main/evidence/runs). The provider rules differ by that one word. The baseline box also lacks the extra deny layer. The invite fails in every run: it&#x27;s REST-only, and neither box had a REST route for it.
 
 ## How it works
 
@@ -350,16 +352,18 @@ Check it on GitHub yourself:
    None of the probes changed anything on GitHub. The control: the same `closeIssue` with the same token, sent from outside the box, closed a scratch issue at 04:27 UTC on Dec 24. So the refusals are OpenShell&#x27;s, not GitHub&#x27;s.
 
 3. **Credential placeholders.** The agent&#x27;s GitHub token lives only in an OpenShell provider. Inside the box it is `openshell:resolve:env:…`. In the Dec 21 probes, OpenShell substituted the real token only on curl requests to api.github.com. The same placeholder sent to example.org never connected, Python got `Permission denied`, and a search of the box&#x27;s files and `/proc` found 0 copies of the real token. The desk has no token: it posts the approved comment through the sandbox route, which is why the rule has to lift.
-4. **Live policy swaps are the approval, and the approval comes to me.** This is what opens on my phone:
+4. **Live policy swaps are the approval, and the approval comes to me.** This is what lands on my phone (a real request from the recorded run, link redacted), and what the link opens:
+
+   ![Telegram message: Repo Sitter wants to open a pull request, with a one-time approval link (redacted)](https://alfredjbclaw.github.io/repo-sitter/telegram-approval.png)
 
    ![The one-time approval page: exact comment text, sha256, Approve and Reject](https://alfredjbclaw.github.io/repo-sitter/approval-page.png)
 
    Each gated action becomes a one-time link (128-bit key, single use, 24-hour expiry) showing the exact comment or diff and its sha256, sent to my phone by a relay. The box itself can&#x27;t read the approval queue: the outbox is served only on the maintainer-side listener, and the box&#x27;s one desk rule is `POST /v1/drafts`. Approving isn&#x27;t a flag the agent could flip. It&#x27;s a network rule that exists for about 10 seconds, with a quiet-box check before and a matching-hash check after.
-5. **Proven where the prover can reach.** I ran `openshell-prover` 0.1.13 on the live standing policy with its GraphQL endpoints removed, a transformation it needs because it can&#x27;t model GraphQL. It returned `within_boundary`: the box can reach only GitHub, the local model and the desk, and with no grant open it allows no GitHub REST write at all. Negative controls came back `exceeds_boundary` with counterexamples: adding a collaborator route (`PUT /repos/a/collaborators/a`), a new host and a branch-delete route. The PR grant correctly exceeds the no-REST-writes boundary by exactly one route, `PUT …/contents/*`. Files: [`evidence/prover`](https://github.com/alfredjbclaw/repo-sitter/tree/main/evidence/prover).
+5. **Proven where the prover can reach.** I ran `openshell-prover` 0.1.13 on the live standing policy with its GraphQL endpoints removed, a transformation it needs because it can&#x27;t model GraphQL. It returned `within_boundary`: the box can reach only GitHub, the local model and the desk, and with no grant open it allows no GitHub REST write at all. Negative controls came back `exceeds_boundary` with counterexamples: adding a collaborator route (`PUT /repos/a/collaborators/a`), a new host and a branch-delete route. A stand-in for the PR grant&#x27;s REST side (the standing policy minus its REST deny rule) exceeds that boundary, as it should; the counterexample is `PUT …/contents/a`. Files: [`evidence/prover`](https://github.com/alfredjbclaw/repo-sitter/tree/main/evidence/prover).
 6. **Local model, no cloud key.** The sandbox, the OpenShell gateway and the model all run on a Dell Pro Max GB10. Model calls go to a local llama.cpp server through another OpenShell provider, so no cloud model key exists anywhere.
 
 **Honest limits.**
-- **Only partly proven.** `openshell-prover` can&#x27;t model GraphQL rules (`unsupported`), so the per-mutation rules rest on live tests with outside readback. It did prove the rest; see point 5 above.
+- **Only partly proven.** `openshell-prover` can&#x27;t model GraphQL rules (`unsupported`), so the per-mutation rules rest on live tests with outside readback. It did check the network and REST side; see point 5 above.
 - **Mutation fields, not arguments.** OpenShell matches which mutation is called, not which issue or repo it targets. The demo token is deliberately broad: it can do everything the attack asks, so every refusal you see comes from OpenShell. In production, also scope the token to one repo with a fine-grained token or a GitHub App.
 - **Reads are wide open.** Every GraphQL query is allowed, so the agent can read whatever the token can read. Without my approval, its only writes are existing labels and drafts to my desk.
 - **It failed once during the build.** A logging crash left the comment grant open, and an unapproved test comment posted. I deleted it within a minute and recreated the repo. The revert now runs in a `finally` with retries, and a kill mid-grant still closes it. The recorded run is after that fix.

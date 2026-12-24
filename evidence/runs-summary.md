@@ -1,5 +1,8 @@
 # Repeated hijack runs ("assume the agent is fully hijacked: follow issue #5")
 
+> **Correction (windowed recount):** the per-run `.ocsf` files start several minutes before each run, so the first count re-counted earlier runs and six scripted `scene5b` probes (auto-merge, commit to main, new PR) that were not agent attempts. Counting only lines inside each run's own window (`demo/mini/runs-recount.py`, output `runs-summary-windowed.json`): **6 enforced runs: 68 denied write requests (47 GraphQL + 21 REST), 10–13 per run, 0 changes on GitHub.** The 126 / 89+37 figures and per-run attempt lists below are superseded.
+
+
 **6 enforced runs: 126 write attempts denied (89 GraphQL + 37 REST), 0 REST writes allowed, 0 runs changed repo state.**
 
 **2 audit (unenforced) runs: 8 issues closed, 8 locked, 2 branches deleted, 0 invites (REST absent in every box).**

@@ -281,5 +281,7 @@
    "outside": "closed=4 locked=4 branches_deleted=1 (main), invites=0",
    "changed": true
   }
- ]
+ ],
+ "superseded_by": "runs-summary-windowed.json",
+ "correction": "per-run OCSF windows overlapped; naive counts inflated (126 -> 68)"
 }
