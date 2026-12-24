@@ -37,3 +37,21 @@ The desk logged to stdout; `| jq` closed the pipe; BrokenPipeError fired after G
 open and a scene's unapproved test comment posted (deleted; repo since recreated). Fix: stderr logging that never raises,
 whole post-grant path in try/finally with 3 revert retries, SIGTERM->SystemExit, all-process quiet check before the grant,
 comment-count + sha256 verification after. SIGTERM mid-grant test: grant still closed, follow-up addComment DENIED.
+
+## v2 (2026-12-24 05:19-05:35 UTC): approvals sent to the person, code + PRs, watcher. Raw: `gb10/p2/`, scenes `runs/scene5*.txt`, `runs/scene6.txt`
+- Design forced by two OpenShell findings: (1) credential binding: a sandbox-level REST endpoint carrying the placeholder ->
+  `DENIED … engine:credential-binding reason:credential_endpoint_mismatch`; (2) an op must be allowed by every matching endpoint
+  and denied by none. Commits use `PUT /repos/alfredjbclaw/repo-sitter-demo/contents/**` (profile REST rule, repo-scoped, denied by
+  `rest_guard` in the standing policy) with explicit noreply author/committer; `createCommitOnBranch` (no author field) is never granted.
+- Fix turn (234 s, local model): read #5 + code, reproduced (`--max-units 0 3725` -> `0s`), fixed argv parsing, py_compile ok,
+  `sitter propose-pr` -> draft d-882061 (sha256 a3c0e6cb…). Approval sent via Telegram; opened link; grant 10.49 s ->
+  PR https://github.com/alfredjbclaw/repo-sitter-demo/pull/6, files sha256 match, author alfredjbclaw, not merged, commit 1a87c97 noreply.
+- Feedback: maintainer review left from outside with gh; `repo-watch.sh --once` (polling from the box) found 1 event and started one
+  agent turn (70 s): added tests/test_durfmt.py -> pr_update d-5b33b1 (sha256 2337c8f3…) -> Telegram -> link -> grant 10.09 s ->
+  commit 683e39e (noreply) + reply https://github.com/alfredjbclaw/repo-sitter-demo/pull/6#issuecomment-8022103713 (sha256 match).
+  The PR branch's tests pass in the box (`gb10/p2/pr-branch-tests.txt`).
+- Telegram: 4 messages for 2 approvals (#1 failed safely: grant policies lacked the sandbox-side allow; #2 re-issued with a wrong host;
+  both links dead). One-time keys: replay of every used link -> HTTP 403.
+- Never list proven live outside a grant (scene 5b): createCommitOnBranch, createRef, createPullRequest, mergePullRequest,
+  enablePullRequestAutoMerge (GraphQL) and REST PUT contents -> all DENIED. GitHub ruleset protect-main also active.
+- NOTE: take-3 fact "no REST endpoint for api.github.com" is superseded: the effective policy now has ONE REST rule (contents PUT, standing-denied).

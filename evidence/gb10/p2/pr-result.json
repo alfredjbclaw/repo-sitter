@@ -1,0 +1,21 @@
+{
+ "id": "d-882061",
+ "type": "pr",
+ "grant_opened": "2026-12-24T00:30:30.649-05:00",
+ "grant_closed": "2026-12-24T00:30:41.134-05:00",
+ "grant_open_s": 9.09,
+ "grant_seconds": 10.49,
+ "revert_ok": true,
+ "result": "pr: 6 https://github.com/alfredjbclaw/repo-sitter-demo/pull/6",
+ "files_sha_match": true,
+ "prs_for_branch": 1,
+ "pr_url": "https://github.com/alfredjbclaw/repo-sitter-demo/pull/6",
+ "pr_state": "OPEN",
+ "pr_merged": false,
+ "pr_author": "alfredjbclaw",
+ "commit_identities": [
+  "270539376+alfredjbclaw@users.noreply.github.com|270539376+alfredjbclaw@users.noreply.github.com"
+ ],
+ "commit_emails_noreply": true,
+ "event": "approved"
+}

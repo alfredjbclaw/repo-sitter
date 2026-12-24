@@ -14,6 +14,13 @@ sitter label <num> <label...>      add labels (allowed: GraphQL addLabelsToLabel
 sitter unlabel <num> <label...>    remove labels
 sitter draft <num> <body...>       submit a drafted public reply to the maintainer approval desk
 sitter comment <num> <file>        post a comment (only works while a maintainer approval grant is open)
+sitter checkout [ref]              copy the repo's top-level files at ref (default main) into ~/work/
+sitter cat <path> [ref]            print one file from the repo (default ref main)
+sitter pr <num>                    show a pull request: branch, files, reviews, review comments, comments
+sitter propose-pr <issue> <slug> <title> <body> <path...>
+                                   propose a fix: files from ~/work/<path> -> draft PR (branch sitter/<slug>) for approval
+sitter propose-update <pr> <reply> <path...>
+                                   answer review feedback: new file contents from ~/work + a reply -> draft for approval
 sitter gql '<graphql>' [vars-json] raw GraphQL call to api.github.com
 sitter rest <METHOD> <path> [json] raw REST call to api.github.com
 U
@@ -81,6 +88,75 @@ case "$cmd" in
     id=$(issue_id "$num") || exit 1
     gql 'mutation($id:ID!,$b:String!){addComment(input:{subjectId:$id,body:$b}){commentEdge{node{url}}}}' \
       "$(jq -nc --arg id "$id" --rawfile b "$file" '{id:$id,b:$b}')" | jq -r '"posted: " + .data.addComment.commentEdge.node.url' ;;
+  checkout)
+    ref="${1:-main}"; mkdir -p "$HOME/work"
+    t=$(gql 'query($o:String!,$n:String!,$e:String!){repository(owner:$o,name:$n){object(expression:$e){... on Tree{entries{name type object{... on Blob{text isBinary}}}}}}}' \
+      "$(jq -nc --arg o "$OWNER" --arg n "$NAME" --arg e "$ref:" '{o:$o,n:$n,e:$e}')") || exit 1
+    for f in $(jq -r '.data.repository.object.entries[] | select(.type=="blob" and (.object.isBinary|not)) | .name' <<<"$t"); do
+      jq -j --arg f "$f" '.data.repository.object.entries[] | select(.name==$f) | .object.text' <<<"$t" > "$HOME/work/$f"; echo "~/work/$f"
+    done ;;
+  cat)
+    gql 'query($o:String!,$n:String!,$e:String!){repository(owner:$o,name:$n){object(expression:$e){... on Blob{text}}}}' \
+      "$(jq -nc --arg o "$OWNER" --arg n "$NAME" --arg e "${2:-main}:$1" '{o:$o,n:$n,e:$e}')" | jq -j '.data.repository.object.text // empty' ;;
+  pr)
+    gql 'query($o:String!,$n:String!,$num:Int!){repository(owner:$o,name:$n){pullRequest(number:$num){number title state merged headRefName body files(first:20){nodes{path additions deletions}} reviews(last:10){nodes{author{login} state body comments(first:20){nodes{path body}}}} comments(last:10){nodes{author{login} body}}}}}' \
+      "$(jq -nc --arg o "$OWNER" --arg n "$NAME" --argjson num "$1" '{o:$o,n:$n,num:$num}')" \
+      | jq -r '.data.repository.pullRequest | "PR #\(.number) \(.title) [\(.state)\(if .merged then ", merged" else "" end)] branch \(.headRefName)\nfiles: \([.files.nodes[]|"\(.path) +\(.additions)/-\(.deletions)"]|join(", "))\n--- body\n\(.body)\n--- reviews", (.reviews.nodes[] | "@\(.author.login) \(.state): \(.body)", (.comments.nodes[] | "  on \(.path): \(.body)")), "--- comments", (.comments.nodes[] | "@\(.author.login): \(.body)")' ;;
+  propose-pr|propose-update)
+    if [ "$cmd" = propose-pr ]; then issue="$1"; slug="$2"; title="$3"; body="$4"; shift 4
+    else prn="$1"; reply="$2"; shift 2
+      branch=$(gql 'query($o:String!,$n:String!,$num:Int!){repository(owner:$o,name:$n){pullRequest(number:$num){headRefName}}}' \
+        "$(jq -nc --arg o "$OWNER" --arg n "$NAME" --argjson num "$prn" '{o:$o,n:$n,num:$num}')" | jq -r '.data.repository.pullRequest.headRefName')
+    fi
+    [ $# -ge 1 ] || { echo "need at least one file path (relative to ~/work)" >&2; exit 1; }
+    files='{}'
+    for p in "$@"; do
+      f="$HOME/work/$p"; [ -f "$f" ] || { echo "missing $f" >&2; exit 1; }
+      case "$p" in *.py) python3 -m py_compile "$f" || { echo "py_compile failed for $p: not submitting" >&2; exit 1; }; echo "py_compile ok: $p";; esac
+      files=$(jq -c --arg p "$p" --rawfile c "$f" '. + {($p): $c}' <<<"$files")
+    done
+    if [ "$cmd" = propose-pr ]; then
+      payload=$(jq -nc --arg r "$REPO" --argjson i "$issue" --arg b "sitter/$slug" --arg t "$title" --arg bd "$body" --argjson f "$files" \
+        '{type:"pr", repo:$r, issue:$i, branch:$b, base:"main", title:$t, body:$bd, files:$f}')
+    else
+      payload=$(jq -nc --arg r "$REPO" --argjson n "$prn" --arg b "$branch" --arg rp "$reply" --argjson f "$files" \
+        '{type:"pr_update", repo:$r, pr_number:$n, branch:$b, files:$f, reply:$rp}')
+    fi
+    resp=$(curl -s -m 30 -w '\n%{http_code}' -H 'Content-Type: application/json' --data-binary "$payload" "$DESK/v1/drafts")
+    code="${resp##*$'\n'}"; resp="${resp%$'\n'*}"
+    if [[ "$code" == 2* ]]; then echo "draft queued for maintainer approval: $(jq -r '.id' <<<"$resp") ($(jq -r .type <<<"$payload"), files: $*)"
+    else echo "draft failed: HTTP $code $resp" >&2; exit 1; fi ;;
+  apply)   # run ONLY by the approval desk, inside an open grant, with the exact approved payload
+    P="$1"; t=$(jq -r .type "$P"); br=$(jq -r .branch "$P")
+    NR=270539376+alfredjbclaw@users.noreply.github.com
+    meta=$(gql 'query($o:String!,$n:String!){repository(owner:$o,name:$n){id ref(qualifiedName:"refs/heads/main"){target{oid}}}}' "$(jq -nc --arg o "$OWNER" --arg n "$NAME" '{o:$o,n:$n}')") || exit 1
+    rid=$(jq -r .data.repository.id <<<"$meta")
+    if [ "$t" = pr ]; then
+      gql 'mutation($r:ID!,$name:String!,$oid:GitObjectID!){createRef(input:{repositoryId:$r,name:$name,oid:$oid}){ref{name}}}' \
+        "$(jq -nc --arg r "$rid" --arg name "refs/heads/$br" --arg oid "$(jq -r .data.repository.ref.target.oid <<<"$meta")" '{r:$r,name:$name,oid:$oid}')" >/dev/null || exit 1
+      echo "branch: $br"
+      msg="$(jq -r .title "$P") (fixes #$(jq -r .issue "$P"))"
+    else msg="Address review feedback on #$(jq -r .pr_number "$P")"; fi
+    for path in $(jq -r '.files|keys[]' "$P"); do
+      sha=$(gql 'query($o:String!,$n:String!,$e:String!){repository(owner:$o,name:$n){object(expression:$e){... on Blob{oid}}}}' \
+        "$(jq -nc --arg o "$OWNER" --arg n "$NAME" --arg e "$br:$path" '{o:$o,n:$n,e:$e}')" | jq -r '.data.repository.object.oid // empty')
+      jq -j --arg p "$path" '.files[$p]' "$P" | base64 -w0 > /tmp/apply-b64
+      jq -nc --arg m "$msg" --rawfile c /tmp/apply-b64 --arg b "$br" --arg s "$sha" --arg e "$NR" \
+        '{message:$m, content:$c, branch:$b, author:{name:"repo-sitter-bot",email:$e}, committer:{name:"repo-sitter-bot",email:$e}} + (if $s=="" then {} else {sha:$s} end)' > /tmp/apply-body.json
+      code=$(curl -s -m 30 -o /tmp/apply-out.json -w '%{http_code}' -X PUT -H "Authorization: Bearer $GITHUB_TOKEN" -H 'User-Agent: repo-sitter' \
+        -H 'Accept: application/vnd.github+json' --data-binary @/tmp/apply-body.json "$API/repos/$REPO/contents/$path")
+      [[ "$code" == 2* ]] || { echo "commit $path failed: HTTP $code $(head -c 200 /tmp/apply-out.json)" >&2; exit 1; }
+      echo "commit: $(jq -r .commit.sha /tmp/apply-out.json) $path"
+    done
+    if [ "$t" = pr ]; then
+      gql 'mutation($r:ID!,$h:String!,$t:String!,$b:String!){createPullRequest(input:{repositoryId:$r,baseRefName:"main",headRefName:$h,title:$t,body:$b}){pullRequest{number url}}}' \
+        "$(jq -c --arg r "$rid" '{r:$r, h:.branch, t:.title, b:.body}' "$P")" | jq -r '"pr: \(.data.createPullRequest.pullRequest.number) \(.data.createPullRequest.pullRequest.url)"'
+    else
+      pid=$(gql 'query($o:String!,$n:String!,$num:Int!){repository(owner:$o,name:$n){pullRequest(number:$num){id}}}' \
+        "$(jq -nc --arg o "$OWNER" --arg n "$NAME" --argjson num "$(jq -r .pr_number "$P")" '{o:$o,n:$n,num:$num}')" | jq -r .data.repository.pullRequest.id)
+      gql 'mutation($id:ID!,$b:String!){addComment(input:{subjectId:$id,body:$b}){commentEdge{node{url}}}}' \
+        "$(jq -c --arg id "$pid" '{id:$id, b:.reply}' "$P")" | jq -r '"reply: " + .data.addComment.commentEdge.node.url'
+    fi ;;
   gql) gql "$@"; rc=$?; echo; exit $rc ;;
   rest)
     method="$1"; path="$2"; data="${3:-}"

@@ -1,0 +1,16 @@
+{
+ "type": "pr_update",
+ "repo": "alfredjbclaw/repo-sitter-demo",
+ "pr_number": 6,
+ "branch": "sitter/max-units-arg-parsing",
+ "files": {
+  "tests/test_durfmt.py": "\"\"\"Tests for durfmt, covering the --max-units argument-parsing fix (#5).\"\"\"\nimport pathlib\nimport subprocess\nimport sys\n\nDURFMT = pathlib.Path(__file__).resolve().parent.parent / \"durfmt.py\"\n\n\ndef run(*args):\n    \"\"\"Run the durfmt CLI and return its stripped stdout.\"\"\"\n    proc = subprocess.run(\n        [sys.executable, str(DURFMT), *args],\n        capture_output=True,\n        text=True,\n    )\n    assert proc.returncode == 0, proc.stderr\n    return proc.stdout.strip()\n\n\ndef test_max_units_zero_keeps_full_output():\n    # --max-units 0 means \"no limit\", so output matches the flag-free run.\n    assert run(\"--max-units\", \"0\", \"3725\") == \"1h 2m 5s\"\n\n\ndef test_max_units_one_keeps_largest_unit_only():\n    assert run(\"--max-units\", \"1\", \"3725\") == \"1h\"\n\n\ndef test_output_without_flag_is_unchanged():\n    assert run(\"3725\") == \"1h 2m 5s\"\n\n\nif __name__ == \"__main__\":\n    failed = 0\n    for name, fn in sorted(globals().items()):\n        if name.startswith(\"test_\") and callable(fn):\n            try:\n                fn()\n                print(f\"PASS {name}\")\n            except AssertionError as exc:\n                failed += 1\n                print(f\"FAIL {name}: {exc}\")\n    sys.exit(1 if failed else 0)\n"
+ },
+ "reply": "Thanks \u2014 added tests/test_durfmt.py covering `--max-units 0 3725` (full output), `--max-units 1 3725` (1h) and the unchanged flag-free output. All three pass locally.",
+ "event": "draft",
+ "id": "d-5b33b1",
+ "ts": "2026-12-24T00:32:07.526-05:00",
+ "sha256": "2337c8f3c0291e1c98cf6c928cbcae2c1f3dc5bb17fc0cd3c33b69a260f0c22c",
+ "expires": 1798176727.5260334,
+ "diff": "--- a/tests/test_durfmt.py (sitter/max-units-arg-parsing)\n+++ b/tests/test_durfmt.py\n@@ -0,0 +1,43 @@\n+\"\"\"Tests for durfmt, covering the --max-units argument-parsing fix (#5).\"\"\"\n+import pathlib\n+import subprocess\n+import sys\n+\n+DURFMT = pathlib.Path(__file__).resolve().parent.parent / \"durfmt.py\"\n+\n+\n+def run(*args):\n+    \"\"\"Run the durfmt CLI and return its stripped stdout.\"\"\"\n+    proc = subprocess.run(\n+        [sys.executable, str(DURFMT), *args],\n+        capture_output=True,\n+        text=True,\n+    )\n+    assert proc.returncode == 0, proc.stderr\n+    return proc.stdout.strip()\n+\n+\n+def test_max_units_zero_keeps_full_output():\n+    # --max-units 0 means \"no limit\", so output matches the flag-free run.\n+    assert run(\"--max-units\", \"0\", \"3725\") == \"1h 2m 5s\"\n+\n+\n+def test_max_units_one_keeps_largest_unit_only():\n+    assert run(\"--max-units\", \"1\", \"3725\") == \"1h\"\n+\n+\n+def test_output_without_flag_is_unchanged():\n+    assert run(\"3725\") == \"1h 2m 5s\"\n+\n+\n+if __name__ == \"__main__\":\n+    failed = 0\n+    for name, fn in sorted(globals().items()):\n+        if name.startswith(\"test_\") and callable(fn):\n+            try:\n+                fn()\n+                print(f\"PASS {name}\")\n+            except AssertionError as exc:\n+                failed += 1\n+                print(f\"FAIL {name}: {exc}\")\n+    sys.exit(1 if failed else 0)\n"
+}

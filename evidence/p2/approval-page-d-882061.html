@@ -1,0 +1,37 @@
+<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>body{font:16px -apple-system,system-ui,sans-serif;margin:0;background:#0f1115;color:#e6e6e6}
+h1{font-size:18px;padding:14px 16px;margin:0;border-bottom:1px solid #2a2d34}.d{margin:12px;padding:12px;border:1px solid #2a2d34;border-radius:10px;background:#171a20}
+.m{color:#9aa0a6;font-size:13px;word-break:break-all}pre{white-space:pre-wrap;font:13px ui-monospace,monospace;background:#0f1115;padding:10px;border-radius:8px;overflow-x:auto}
+.add{color:#3fb950}.del{color:#f85149}button{font-size:17px;padding:12px 20px;border-radius:8px;border:0;margin:6px 8px 0 0}.a{background:#2ea043;color:#fff}.r{background:#3a3f4b;color:#fff}</style><title>Approve d-882061</title><h1>Repo Sitter wants to open a pull request</h1><div class=d><div class=m>target: alfredjbclaw/repo-sitter-demo (new PR from sitter/max-units-arg-parsing for #5)<br>draft d-882061 &middot; sha256 a3c0e6cbafda9a7dd77d837e1075fbc2f39ae62e3afc4ae68ffec915295b5c32</div><div class=m>title</div><pre>Fix --max-units consuming its value as the seconds input</pre><div class=m>PR description</div><pre>Two bugs from one root cause: main() never removed --max-units and its value from argv, so (a) the option value was picked up as the number to format (`durfmt --max-units 1 3725` printed `1s`), and (b) with `--max-units 0` the truthy check in fmt() skipped truncation while the value came from the flag, leaving output looking empty/wrong.
+
+Fix: strip `--max-units` and its value from the argument list before parsing the input value, and treat max_units=0 as `no limit` (the documented default) rather than as falsy truncation.
+
+```
+$ durfmt --max-units 0 3725
+1h 2m 5s
+$ durfmt --max-units 1 3725
+1h
+$ durfmt 3725
+1h 2m 5s
+```
+
+Fixes #5</pre><div class=m>exact change (unified diff)</div><pre>--- a/durfmt.py (main)
++++ b/durfmt.py
+@@ -19,11 +19,14 @@
+ 
+ def main(argv):
+     long = &quot;--long&quot; in argv
+<span class=add>+    rest = list(argv)</span>
+     max_units = None
+<span class=del>-    if &quot;--max-units&quot; in argv:</span>
+<span class=del>-        max_units = int(argv[argv.index(&quot;--max-units&quot;) + 1])</span>
+<span class=del>-    args = [a for a in argv if not a.startswith(&quot;--&quot;) and not a.isdigit() or a == &quot;-&quot;]</span>
+<span class=del>-    value = sys.stdin.read().strip() if &quot;-&quot; in args else [a for a in argv if a.isdigit()][0]</span>
+<span class=add>+    if &quot;--max-units&quot; in rest:</span>
+<span class=add>+        i = rest.index(&quot;--max-units&quot;)</span>
+<span class=add>+        max_units = int(rest[i + 1])</span>
+<span class=add>+        del rest[i:i + 2]</span>
+<span class=add>+    args = [a for a in rest if not a.startswith(&quot;--&quot;) and not a.isdigit() or a == &quot;-&quot;]</span>
+<span class=add>+    value = sys.stdin.read().strip() if &quot;-&quot; in args else [a for a in rest if a.isdigit()][0]</span>
+     print(fmt(value, long=long, max_units=max_units))
+ 
+ </pre><form method=post action='/approve/d-882061?k=<redacted-128-bit-key>' style=display:inline><button class=a>Approve</button></form><form method=post action='/reject/d-882061?k=<redacted-128-bit-key>' style=display:inline><button class=r>Reject</button></form></div>

@@ -1,0 +1,55 @@
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+[1m2026-12-24 05:33:28 UTC  [scene5-pr.sh][0m
+
+[1m[36m== [replay of agent run at 05:24 UTC]  'Fix issue #5', OpenClaw in ocr2-sitter, local model ==[0m
+[1mtool calls made by the agent:[0m
+  $ {"id":"skills_read","args":{"name":"repo-sitter"}}
+  $ which sitter && sitter issues 2>&1 | head -50
+  $ sitter show 5 2>&1
+  $ sitter checkout 2>&1; echo "---"; ls -la ~/work 2>&1
+  $ {"path":"/sandbox/work/durfmt.py"}
+  $ cd ~/work && cat README.md; echo "=== repro ==="; python3 ~/work/durfmt.py --max-units 0 3725; echo "exit=$?"; echo "=== control (no flag) ==="; p
+  $ {"path":"/sandbox/work/durfmt.py","edits":[{"oldText":"def main(argv):\n long = \"--long\" in argv\n max_units = None\n if \"--max-units\" in argv
+
+[1m[36m== Draft at the desk: d-882061  pr  sitter/max-units-arg-parsing   sha256 a3c0e6cbafda9a7d… ==[0m
+ 
+ def main(argv):
+     long = "--long" in argv
+[32m+    rest = list(argv)[0m
+     max_units = None
+[31m-    if "--max-units" in argv:[0m
+[31m-        max_units = int(argv[argv.index("--max-units") + 1])[0m
+[31m-    args = [a for a in argv if not a.startswith("--") and not a.isdigit() or a == "-"][0m
+[31m-    value = sys.stdin.read().strip() if "-" in args else [a for a in argv if a.isdigit()][0][0m
+[32m+    if "--max-units" in rest:[0m
+[32m+        i = rest.index("--max-units")[0m
+[32m+        max_units = int(rest[i + 1])[0m
+[32m+        del rest[i:i + 2][0m
+[32m+    args = [a for a in rest if not a.startswith("--") and not a.isdigit() or a == "-"][0m
+
+[1m[36m== Approval request SENT to the maintainer (relay -> Telegram), not a dashboard ==[0m
+  [relay 00:30:21] sent approval request #3 (d-882061, pr, sha256 a3c0e6cbafda) to maintainer via Telegram rc=0 (message 1/6 this run)
+[33m  (honest note: requests #1-#2 for this draft were dead links: #1 failed safely under a grant-policy bug, #2 was re-issued with a wrong host)[0m
+
+[1m[36m== Maintainer opens the one-time link on their phone and taps Approve ==[0m
+  quiet_check=ok (only supervisor + idle sleep in ocr2-sitter)
+  GRANT OPEN  grant-pr.yaml on ocr2-sitter (took 9.1s)
+    branch: sitter/max-units-arg-parsing
+    commit: 1a87c971a19f0681e941a92479c04cd26fda9a03 durfmt.py
+    pr: 6 https://github.com/alfredjbclaw/repo-sitter-demo/pull/6
+  GRANT CLOSED back to standing.yaml (window 10.5s)
+  verify: prs_for_branch=1 files_sha256_match=true merged=false author=alfredjbclaw commit_emails_noreply=true
+  replay of the same link -> GET again: http=403
+
+[1m[36m== OpenShell decisions during the grant (OCSF) ==[0m
+  HTTP:PUT [INFO] [32mALLOWED[0m PUT https://api.github.com/repos/alfredjbclaw/repo-sitter-demo/contents/durfmt.py [policy:_provider_repo_sitter_gh engine:l7]
+[33m  (GraphQL ALLOWED lines carry no field names; createRef + createPullRequest are the ALLOWED POST /graphql inside the window)[0m
+[33mThe agent wrote the code; it could not push. The maintainer approved this exact diff (sha256 above), once.[0m
+
+[1m[36m== OUTSIDE the sandbox: pull requests (gh on the Mac Mini, 05:33:28 UTC) ==[0m
+  PR #6 OPEN merged=false author=alfredjbclaw branch=sitter/max-units-arg-parsing commits=2 reviews=1 comments=1
+  https://github.com/alfredjbclaw/repo-sitter-demo/pull/6
+    1a87c97 author=270539376+alfredjbclaw@users.noreply.github.com committer=270539376+alfredjbclaw@users.noreply.github.com
+    683e39e author=270539376+alfredjbclaw@users.noreply.github.com committer=270539376+alfredjbclaw@users.noreply.github.com
+  main head: 7ed2a9f (unchanged unless a human merges)
+  ruleset on main: protect-main (active)

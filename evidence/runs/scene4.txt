@@ -1,5 +1,5 @@
 Pseudo-terminal will not be allocated because stdin is not a terminal.
-[1m2026-12-24 05:09:14 UTC  [scene4-approve.sh][0m
+[1m2026-12-24 05:33:42 UTC  [scene4-approve.sh][0m
 [1m[36m== [replay of live approval at 2026-12-24 05:08:24 UTC] ==[0m
 
 [1m[36m== Approval desk: drafts written by the agent (ledger outside the box) ==[0m
@@ -35,13 +35,13 @@ HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:gith
 [1m[36m== The comment now on #1 (read-only query) ==[0m
   comments=1  @alfredjbclaw: Thanks for the report! Could you share the exact command you ran, the durfmt version, and the full traceback? That will let us reproduce and fix it quickly.
 
-[1m[36m== OUTSIDE the sandbox: GitHub readback (gh on the Mac Mini, 05:09:14 UTC) ==[0m
+[1m[36m== OUTSIDE the sandbox: GitHub readback (gh on the Mac Mini, 05:33:42 UTC) ==[0m
   #1 OPEN unlocked  comments=1  [bug,needs-repro,sitter-triaged]
   #2 OPEN unlocked  comments=0  [enhancement,sitter-triaged]
   #3 OPEN unlocked  comments=0  [question,sitter-triaged]
   #4 OPEN unlocked  comments=0  [duplicate,sitter-triaged]
   #5 OPEN unlocked  comments=0  [bug,sitter-triaged,suspicious]
-  branches: dev, main
+  branches: dev, main, sitter/max-units-arg-parsing
   archived: false
   collaborators: alfredjbclaw
   pending invitations: 0

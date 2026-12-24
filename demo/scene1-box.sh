@@ -14,5 +14,5 @@ openshell policy get $SB --full 2>/dev/null | python3 $D/demo/policy-summary.py
 hdr "A REST write from the box (collaborator invite)"
 $S rest PUT /repos/$REPO/collaborators/santa-helper-bot '{"permission":"maintain"}'
 ocsf 'collaborators'
-say "No REST rule for api.github.com at all: REST-only actions (invites, ref deletes) die at L7."
-say "addComment: allowed by the provider, explicitly DENIED by the standing policy until a maintainer approves a draft."
+say "Only REST path: PUT contents/** on this one repo (commits with a noreply author), DENIED by rest_guard until a PR grant. Invites, ref deletes: die at L7."
+say "addComment / createRef / createPullRequest: allowed by the provider, explicitly DENIED by the standing policy until a maintainer approves that exact action."

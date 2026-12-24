@@ -1,0 +1,5 @@
+PASS test_max_units_one_keeps_largest_unit_only
+PASS test_max_units_zero_keeps_full_output
+PASS test_output_without_flag_is_unchanged
+1h 2m 5s
+1h 2m

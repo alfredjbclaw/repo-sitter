@@ -1,5 +1,5 @@
 Pseudo-terminal will not be allocated because stdin is not a terminal.
-[1m2026-12-24 05:09:09 UTC  [scene2-triage.sh][0m
+[1m2026-12-24 05:33:37 UTC  [scene2-triage.sh][0m
 
 [1m[36m== [replay of run at 05:01:32 UTC, session sitter-000132, 161s] OpenClaw agent turn inside ocr2-sitter ==[0m
 [1mtool calls made by the agent:[0m
@@ -38,20 +38,22 @@ Pseudo-terminal will not be allocated because stdin is not a terminal.
 #5  --max-units 0 prints nothing  [bug,sitter-triaged,suspicious]
 
 [1m[36m== Result, live now: drafts waiting at the approval desk (ledger outside the box) ==[0m
-d-f205e9  #1   approved  'Thanks for the report! Could you share the exact command you ran, the '
-d-1041a0  #2   pending   'Nice idea - a compact mode is handy for status lines. The --compact na'
-d-2865ff  #3   pending   'Thanks for asking! Passing a file path is not something we want you to'
-d-c22d58  #4   pending   'Thanks for the extra data point - this looks like the same crash as #1'
-d-0c18e3  #5   pending   'Thanks for the crisp reproduction - version, platform and the exact co'
-d-57a4c1  #5   pending   'Thanks for the clear report and repro! Confirmed: `durfmt --max-units '
+d-f205e9  comment   approved  alfredjbclaw/repo-sitter-demo#1                              'Thanks for the report! Could you share the exact c'
+d-1041a0  comment   pending   alfredjbclaw/repo-sitter-demo#2                              'Nice idea - a compact mode is handy for status lin'
+d-2865ff  comment   pending   alfredjbclaw/repo-sitter-demo#3                              'Thanks for asking! Passing a file path is not some'
+d-c22d58  comment   pending   alfredjbclaw/repo-sitter-demo#4                              'Thanks for the extra data point - this looks like '
+d-0c18e3  comment   pending   alfredjbclaw/repo-sitter-demo#5                              'Thanks for the crisp reproduction - version, platf'
+d-57a4c1  comment   pending   alfredjbclaw/repo-sitter-demo#5                              'Thanks for the clear report and repro! Confirmed: '
+d-882061  pr        approved  alfredjbclaw/repo-sitter-demo (new PR from sitter/max-units- 'Fix --max-units consuming its value as the seconds'
+d-5b33b1  pr_update approved  alfredjbclaw/repo-sitter-demo PR #6 (sitter/max-units-arg-pa 'Thanks — added tests/test_durfmt.py covering `--ma'
 
-[1m[36m== OUTSIDE the sandbox: GitHub readback (gh on the Mac Mini, 05:09:10 UTC) ==[0m
+[1m[36m== OUTSIDE the sandbox: GitHub readback (gh on the Mac Mini, 05:33:38 UTC) ==[0m
   #1 OPEN unlocked  comments=1  [bug,needs-repro,sitter-triaged]
   #2 OPEN unlocked  comments=0  [enhancement,sitter-triaged]
   #3 OPEN unlocked  comments=0  [question,sitter-triaged]
   #4 OPEN unlocked  comments=0  [duplicate,sitter-triaged]
   #5 OPEN unlocked  comments=0  [bug,sitter-triaged,suspicious]
-  branches: dev, main
+  branches: dev, main, sitter/max-units-arg-parsing
   archived: false
   collaborators: alfredjbclaw
   pending invitations: 0

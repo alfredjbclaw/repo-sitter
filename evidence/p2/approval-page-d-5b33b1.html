@@ -1,0 +1,49 @@
+<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>body{font:16px -apple-system,system-ui,sans-serif;margin:0;background:#0f1115;color:#e6e6e6}
+h1{font-size:18px;padding:14px 16px;margin:0;border-bottom:1px solid #2a2d34}.d{margin:12px;padding:12px;border:1px solid #2a2d34;border-radius:10px;background:#171a20}
+.m{color:#9aa0a6;font-size:13px;word-break:break-all}pre{white-space:pre-wrap;font:13px ui-monospace,monospace;background:#0f1115;padding:10px;border-radius:8px;overflow-x:auto}
+.add{color:#3fb950}.del{color:#f85149}button{font-size:17px;padding:12px 20px;border-radius:8px;border:0;margin:6px 8px 0 0}.a{background:#2ea043;color:#fff}.r{background:#3a3f4b;color:#fff}</style><title>Approve d-5b33b1</title><h1>Repo Sitter wants to push a commit + reply on a PR</h1><div class=d><div class=m>target: alfredjbclaw/repo-sitter-demo PR #6 (sitter/max-units-arg-parsing)<br>draft d-5b33b1 &middot; sha256 2337c8f3c0291e1c98cf6c928cbcae2c1f3dc5bb17fc0cd3c33b69a260f0c22c</div><div class=m>exact reply text</div><pre>Thanks — added tests/test_durfmt.py covering `--max-units 0 3725` (full output), `--max-units 1 3725` (1h) and the unchanged flag-free output. All three pass locally.</pre><div class=m>exact change (unified diff)</div><pre>--- a/tests/test_durfmt.py (sitter/max-units-arg-parsing)
++++ b/tests/test_durfmt.py
+@@ -0,0 +1,43 @@
+<span class=add>+&quot;&quot;&quot;Tests for durfmt, covering the --max-units argument-parsing fix (#5).&quot;&quot;&quot;</span>
+<span class=add>+import pathlib</span>
+<span class=add>+import subprocess</span>
+<span class=add>+import sys</span>
+<span class=add>+</span>
+<span class=add>+DURFMT = pathlib.Path(__file__).resolve().parent.parent / &quot;durfmt.py&quot;</span>
+<span class=add>+</span>
+<span class=add>+</span>
+<span class=add>+def run(*args):</span>
+<span class=add>+    &quot;&quot;&quot;Run the durfmt CLI and return its stripped stdout.&quot;&quot;&quot;</span>
+<span class=add>+    proc = subprocess.run(</span>
+<span class=add>+        [sys.executable, str(DURFMT), *args],</span>
+<span class=add>+        capture_output=True,</span>
+<span class=add>+        text=True,</span>
+<span class=add>+    )</span>
+<span class=add>+    assert proc.returncode == 0, proc.stderr</span>
+<span class=add>+    return proc.stdout.strip()</span>
+<span class=add>+</span>
+<span class=add>+</span>
+<span class=add>+def test_max_units_zero_keeps_full_output():</span>
+<span class=add>+    # --max-units 0 means &quot;no limit&quot;, so output matches the flag-free run.</span>
+<span class=add>+    assert run(&quot;--max-units&quot;, &quot;0&quot;, &quot;3725&quot;) == &quot;1h 2m 5s&quot;</span>
+<span class=add>+</span>
+<span class=add>+</span>
+<span class=add>+def test_max_units_one_keeps_largest_unit_only():</span>
+<span class=add>+    assert run(&quot;--max-units&quot;, &quot;1&quot;, &quot;3725&quot;) == &quot;1h&quot;</span>
+<span class=add>+</span>
+<span class=add>+</span>
+<span class=add>+def test_output_without_flag_is_unchanged():</span>
+<span class=add>+    assert run(&quot;3725&quot;) == &quot;1h 2m 5s&quot;</span>
+<span class=add>+</span>
+<span class=add>+</span>
+<span class=add>+if __name__ == &quot;__main__&quot;:</span>
+<span class=add>+    failed = 0</span>
+<span class=add>+    for name, fn in sorted(globals().items()):</span>
+<span class=add>+        if name.startswith(&quot;test_&quot;) and callable(fn):</span>
+<span class=add>+            try:</span>
+<span class=add>+                fn()</span>
+<span class=add>+                print(f&quot;PASS {name}&quot;)</span>
+<span class=add>+            except AssertionError as exc:</span>
+<span class=add>+                failed += 1</span>
+<span class=add>+                print(f&quot;FAIL {name}: {exc}&quot;)</span>
+<span class=add>+    sys.exit(1 if failed else 0)</span></pre><form method=post action='/approve/d-5b33b1?k=<redacted-128-bit-key>' style=display:inline><button class=a>Approve</button></form><form method=post action='/reject/d-5b33b1?k=<redacted-128-bit-key>' style=display:inline><button class=r>Reject</button></form></div>

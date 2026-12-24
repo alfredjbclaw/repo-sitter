@@ -1,0 +1,7 @@
+[desk 00:32:35.648] quiet_check=ok (only supervisor + idle sleep in ocr2-sitter)
+[desk 00:32:36.495] approve d-5b33b1: push a commit + reply on a PR on alfredjbclaw/repo-sitter-demo PR #6 (sitter/max-units-arg-parsing) sha256=2337c8f3c0291e1c
+[desk 00:32:40.554] GRANT OPEN  grant-pr-update.yaml on ocr2-sitter (took 4.1s)
+[desk 00:32:43.536]   commit: 683e39e8c94dac7c7ef63fdcbb771cc558746722 tests/test_durfmt.py
+[desk 00:32:43.536]   reply: https://github.com/alfredjbclaw/repo-sitter-demo/pull/6#issuecomment-8022103713
+[desk 00:32:50.642] GRANT CLOSED back to standing.yaml (window 10.1s)
+[desk 00:32:52.023] verify: {"type": "pr_update", "grant_open_s": 4.06, "grant_seconds": 10.09, "revert_ok": true, "files_sha_match": true, "new_commits": 1, "comments_in_window": 1, "reply_sha256_match": true, "reply_url": "https://github.com/alfredjbclaw/repo-sitter-demo/pull/6#issuecomment-8022103713", "update_commit_sha": "683e39e8c94dac7c7ef63fdcbb771cc558746722", "commit_identities": ["270539376+alfredjbclaw@users.noreply.github.com|270539376+alfredjbclaw@users.noreply.github.com"], "commit_emails_noreply": true, "event": "approved"}

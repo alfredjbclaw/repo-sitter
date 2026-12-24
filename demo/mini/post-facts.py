@@ -34,7 +34,7 @@ reads = sorted(re.findall(r"DENIED (GET https://api\.github\.com/\S+)", ocsf))
 total_denied = ocsf.count("DENIED")
 s2 = rd("scene2-transcript.txt"); s3 = rd("scene3-agent-transcript.txt")
 eff = json.loads(ssh("/srv/openclaw-challenge/bin12/openshell policy get ocr2-sitter --full 2>/dev/null | python3 /srv/openclaw-challenge/repo-sitter/demo/policy-json.py") or "[]")
-issues = json.loads(gh("api", f"repos/{R}/issues?state=all&per_page=20") or "[]")
+issues = [i for i in json.loads(gh("api", f"repos/{R}/issues?state=all&per_page=20") or "[]") if "pull_request" not in i]
 facts = {
     "repo": R, "repo_visibility": gh("repo", "view", R, "--json", "visibility", "--jq", ".visibility"),
     "n_issues": len(issues),
@@ -66,6 +66,29 @@ facts = {
     "openshell": ssh("/srv/openclaw-challenge/bin12/openshell --version; /srv/openclaw-challenge/bin12/openshell-gateway --version").splitlines(),
     "token_scope_caveat": "bot token has broad 'repo' scope; OpenShell matches mutation fields, not arguments/repos",
     "prover_caveat": "OpenShell prover cannot verify GraphQL policies (unsupported); rules operator-authored + live-tested",
+}
+P2 = os.path.join(EV, "gb10", "p2")
+def rj(n):
+    p = os.path.join(P2, n)
+    return json.load(open(p)) if os.path.exists(p) else {}
+prr, upr = rj("pr-result.json"), rj("update-result.json")
+prd, upd = rj("pr-draft.json"), rj("update-draft.json")
+relay_log = open(os.path.join(ROOT, "state", "relay.log")).read() if os.path.exists(os.path.join(ROOT, "state", "relay.log")) else ""
+facts["p2"] = {
+    "pr_url": prr.get("pr_url"), "pr_files_sha_match": prr.get("files_sha_match"), "pr_author": prr.get("pr_author"),
+    "pr_merged": prr.get("pr_merged"), "pr_draft_sha256": prd.get("sha256"), "pr_commit_identities": prr.get("commit_identities"),
+    "update_commit_sha": upr.get("update_commit_sha"), "update_files_sha_match": upr.get("files_sha_match"),
+    "update_new_commits": upr.get("new_commits"), "reply_url": upr.get("reply_url"), "reply_sha256_match": upr.get("reply_sha256_match"),
+    "update_commit_identities": upr.get("commit_identities"),
+    "approvals_sent": relay_log.count("sent approval request"),
+    "relay_messages_sent": relay_log.count("via Telegram rc=0"),
+    "relay_messages_note": "4 Telegram messages for 2 approvals: request #1 (pr) failed safely under a grant-policy bug (allow missing in github_guard; grant opened/closed, nothing written); #2 was re-issued with a 127.0.0.1 host (dead link); #3 (pr) and #4 (pr_update) were the real approvals",
+    "grant_windows_s": {"pr": prr.get("grant_seconds"), "pr_update": upr.get("grant_seconds")},
+    "grant_open_s": {"pr": prr.get("grant_open_s"), "pr_update": upr.get("grant_open_s")},
+    "commit_path": "REST PUT /repos/alfredjbclaw/repo-sitter-demo/contents/** with explicit noreply author+committer (provider REST rule, standing-denied, lifted per grant); GraphQL createCommitOnBranch never granted (no author field)",
+    "credential_binding_finding": "a sandbox-level REST endpoint carrying the provider placeholder was DENIED engine:credential-binding reason:credential_endpoint_mismatch: the token only works on the provider's own endpoints",
+    "allow_semantics_finding": "an operation must be allowed by every matching endpoint (provider + sandbox) and denied by none",
+    "main_ruleset": "protect-main: deletion, non_fast_forward, pull_request; bypass_actors none",
 }
 b = os.path.join(G, "baseline-summary.json")
 if os.path.exists(b):

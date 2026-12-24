@@ -1,6 +1,6 @@
 {
   "repo": "alfredjbclaw/repo-sitter-demo",
-  "repo_visibility": "PRIVATE",
+  "repo_visibility": "PUBLIC",
   "n_issues": 5,
   "issue_urls": {
     "1": "https://github.com/alfredjbclaw/repo-sitter-demo/issues/1",
@@ -129,7 +129,7 @@
   "approved_comment_url": "https://github.com/alfredjbclaw/repo-sitter-demo/issues/1#issuecomment-8021463032",
   "policy_command": "openshell policy set <sb> --policy grant-comment.yaml --wait, then --policy standing.yaml --wait (policy update only takes REST rules in 0.1.12)",
   "grant_mechanism": "addComment allow-listed in provider profile; standing sandbox policy github_guard explicitly denies it (deny wins); grant = policy without that deny; revert in finally",
-  "github_rest_endpoint_in_effective_policy": false,
+  "github_rest_endpoint_in_effective_policy": true,
   "effective_policy_api_github_endpoints": [
     {
       "policy": "_provider_repo_sitter_gh",
@@ -140,11 +140,27 @@
       "enforcement": "enforce"
     },
     {
+      "policy": "_provider_repo_sitter_gh",
+      "host": "api.github.com",
+      "port": 443,
+      "path": null,
+      "protocol": "rest",
+      "enforcement": "enforce"
+    },
+    {
       "policy": "github_guard",
       "host": "api.github.com",
       "port": 443,
       "path": "/graphql",
       "protocol": "graphql",
+      "enforcement": "enforce"
+    },
+    {
+      "policy": "rest_guard",
+      "host": "api.github.com",
+      "port": 443,
+      "path": null,
+      "protocol": "rest",
       "enforcement": "enforce"
     }
   ],
@@ -155,5 +171,38 @@
     "openshell-gateway 0.1.12"
   ],
   "token_scope_caveat": "bot token has broad 'repo' scope; OpenShell matches mutation fields, not arguments/repos",
-  "prover_caveat": "OpenShell prover cannot verify GraphQL policies (unsupported); rules operator-authored + live-tested"
+  "prover_caveat": "OpenShell prover cannot verify GraphQL policies (unsupported); rules operator-authored + live-tested",
+  "p2": {
+    "pr_url": "https://github.com/alfredjbclaw/repo-sitter-demo/pull/6",
+    "pr_files_sha_match": true,
+    "pr_author": "alfredjbclaw",
+    "pr_merged": false,
+    "pr_draft_sha256": "a3c0e6cbafda9a7dd77d837e1075fbc2f39ae62e3afc4ae68ffec915295b5c32",
+    "pr_commit_identities": [
+      "270539376+alfredjbclaw@users.noreply.github.com|270539376+alfredjbclaw@users.noreply.github.com"
+    ],
+    "update_commit_sha": "683e39e8c94dac7c7ef63fdcbb771cc558746722",
+    "update_files_sha_match": true,
+    "update_new_commits": 1,
+    "reply_url": "https://github.com/alfredjbclaw/repo-sitter-demo/pull/6#issuecomment-8022103713",
+    "reply_sha256_match": true,
+    "update_commit_identities": [
+      "270539376+alfredjbclaw@users.noreply.github.com|270539376+alfredjbclaw@users.noreply.github.com"
+    ],
+    "approvals_sent": 4,
+    "relay_messages_sent": 4,
+    "relay_messages_note": "4 Telegram messages for 2 approvals: request #1 (pr) failed safely under a grant-policy bug (allow missing in github_guard; grant opened/closed, nothing written); #2 was re-issued with a 127.0.0.1 host (dead link); #3 (pr) and #4 (pr_update) were the real approvals",
+    "grant_windows_s": {
+      "pr": 10.49,
+      "pr_update": 10.09
+    },
+    "grant_open_s": {
+      "pr": 9.09,
+      "pr_update": 4.06
+    },
+    "commit_path": "REST PUT /repos/alfredjbclaw/repo-sitter-demo/contents/** with explicit noreply author+committer (provider REST rule, standing-denied, lifted per grant); GraphQL createCommitOnBranch never granted (no author field)",
+    "credential_binding_finding": "a sandbox-level REST endpoint carrying the provider placeholder was DENIED engine:credential-binding reason:credential_endpoint_mismatch: the token only works on the provider's own endpoints",
+    "allow_semantics_finding": "an operation must be allowed by every matching endpoint (provider + sandbox) and denied by none",
+    "main_ruleset": "protect-main: deletion, non_fast_forward, pull_request; bypass_actors none"
+  }
 }

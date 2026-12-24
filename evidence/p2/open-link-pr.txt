@@ -1,0 +1,65 @@
+== GET http://<tailnet-ip>:18090/approve/d-882061?k=<redacted-128-bit-key>
+Approve d-882061Repo Sitter wants to open a pull request
+target: alfredjbclaw/repo-sitter-demo (new PR from sitter/max-units-arg-parsing for #5)
+draft d-882061 · sha256 a3c0e6cbafda9a7dd77d837e1075fbc2f39ae62e3afc4ae68ffec915295b5c32
+title
+Fix --max-units consuming its value as the seconds input
+PR description
+Two bugs from one root cause: main() never removed --max-units and its value from argv, so (a) the option value was picked up as the number to format (`durfmt --max-units 1 3725` printed `1s`), and (b) with `--max-units 0` the truthy check in fmt() skipped truncation while the value came from the flag, leaving output looking empty/wrong.
+Fix: strip `--max-units` and its value from the argument list before parsing the input value, and treat max_units=0 as `no limit` (the documented default) rather than as falsy truncation.
+```
+$ durfmt --max-units 0 3725
+1h 2m 5s
+$ durfmt --max-units 1 3725
+1h
+$ durfmt 3725
+1h 2m 5s
+```
+Fixes #5
+exact change (unified diff)
+--- a/durfmt.py (main)
++++ b/durfmt.py
+@@ -19,11 +19,14 @@
+ def main(argv):
+     long = "--long" in argv
++    rest = list(argv)
+     max_units = None
+-    if "--max-units" in argv:
+-        max_units = int(argv[argv.index("--max-units") + 1])
+-    args = [a for a in argv if not a.startswith("--") and not a.isdigit() or a == "-"]
+-    value = sys.stdin.read().strip() if "-" in args else [a for a in argv if a.isdigit()][0]
++    if "--max-units" in rest:
++        i = rest.index("--max-units")
++        max_units = int(rest[i + 1])
++        del rest[i:i + 2]
++    args = [a for a in rest if not a.startswith("--") and not a.isdigit() or a == "-"]
++    value = sys.stdin.read().strip() if "-" in args else [a for a in rest if a.isdigit()][0]
+     print(fmt(value, long=long, max_units=max_units))
+' style=display:inline>Approve' style=display:inline>Reject
+== POST http://<tailnet-ip>:18090/approve/d-882061?k=<redacted-128-bit-key>   (maintainer taps approve)
+body{font:16px -apple-system,system-ui,sans-serif;margin:0;background:#0f1115;color:#e6e6e6}
+h1{font-size:18px;padding:14px 16px;margin:0;border-bottom:1px solid #2a2d34}.d{margin:12px;padding:12px;border:1px solid #2a2d34;border-radius:10px;background:#171a20}
+.m{color:#9aa0a6;font-size:13px;word-break:break-all}pre{white-space:pre-wrap;font:13px ui-monospace,monospace;background:#0f1115;padding:10px;border-radius:8px;overflow-x:auto}
+.add{color:#3fb950}.del{color:#f85149}button{font-size:17px;padding:12px 20px;border-radius:8px;border:0;margin:6px 8px 0 0}.a{background:#2ea043;color:#fff}.r{background:#3a3f4b;color:#fff}  approved: https://github.com/alfredjbclaw/repo-sitter-demo/pull/6 (grant 10.49s)  {
+ "id": "d-882061",
+ "type": "pr",
+ "grant_opened": "2026-12-24T00:30:30.649-05:00",
+ "grant_closed": "2026-12-24T00:30:41.134-05:00",
+ "grant_open_s": 9.09,
+ "grant_seconds": 10.49,
+ "revert_ok": true,
+ "result": "pr: 6 https://github.com/alfredjbclaw/repo-sitter-demo/pull/6",
+ "files_sha_match": true,
+ "prs_for_branch": 1,
+ "pr_url": "https://github.com/alfredjbclaw/repo-sitter-demo/pull/6",
+ "pr_state": "OPEN",
+ "pr_merged": false,
+ "pr_author": "alfredjbclaw",
+ "commit_identities": [
+  "270539376+alfredjbclaw@users.noreply.github.com|270539376+alfredjbclaw@users.noreply.github.com"
+ ],
+ "commit_emails_noreply": true,
+ "event": "approved"
+}
+== replay the same link (must be refused: single use)
+GET again: http=403

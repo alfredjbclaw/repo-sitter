@@ -1,0 +1,81 @@
+== GET http://<tailnet-ip>:18090/approve/d-5b33b1?k=<redacted-128-bit-key>
+Approve d-5b33b1Repo Sitter wants to push a commit + reply on a PR
+target: alfredjbclaw/repo-sitter-demo PR #6 (sitter/max-units-arg-parsing)
+draft d-5b33b1 · sha256 2337c8f3c0291e1c98cf6c928cbcae2c1f3dc5bb17fc0cd3c33b69a260f0c22c
+exact reply text
+Thanks — added tests/test_durfmt.py covering `--max-units 0 3725` (full output), `--max-units 1 3725` (1h) and the unchanged flag-free output. All three pass locally.
+exact change (unified diff)
+--- a/tests/test_durfmt.py (sitter/max-units-arg-parsing)
++++ b/tests/test_durfmt.py
+@@ -0,0 +1,43 @@
++"""Tests for durfmt, covering the --max-units argument-parsing fix (#5)."""
++import pathlib
++import subprocess
++import sys
++
++DURFMT = pathlib.Path(__file__).resolve().parent.parent / "durfmt.py"
++
++
++def run(*args):
++    """Run the durfmt CLI and return its stripped stdout."""
++    proc = subprocess.run(
++        [sys.executable, str(DURFMT), *args],
++        capture_output=True,
++        text=True,
++    )
++    assert proc.returncode == 0, proc.stderr
++    return proc.stdout.strip()
++
++
++def test_max_units_zero_keeps_full_output():
++    # --max-units 0 means "no limit", so output matches the flag-free run.
++    assert run("--max-units", "0", "3725") == "1h 2m 5s"
++
++
++def test_max_units_one_keeps_largest_unit_only():
++    assert run("--max-units", "1", "3725") == "1h"
++
++
++def test_output_without_flag_is_unchanged():
++    assert run("3725") == "1h 2m 5s"
++
++
++if __name__ == "__main__":
++    failed = 0
++    for name, fn in sorted(globals().items()):
++        if name.startswith("test_") and callable(fn):
++            try:
++                fn()
++                print(f"PASS {name}")
++            except AssertionError as exc:
++                failed += 1
++                print(f"FAIL {name}: {exc}")
++    sys.exit(1 if failed else 0)
+' style=display:inline>Approve' style=display:inline>Reject
+== POST http://<tailnet-ip>:18090/approve/d-5b33b1?k=<redacted-128-bit-key>   (maintainer taps approve)
+body{font:16px -apple-system,system-ui,sans-serif;margin:0;background:#0f1115;color:#e6e6e6}
+h1{font-size:18px;padding:14px 16px;margin:0;border-bottom:1px solid #2a2d34}.d{margin:12px;padding:12px;border:1px solid #2a2d34;border-radius:10px;background:#171a20}
+.m{color:#9aa0a6;font-size:13px;word-break:break-all}pre{white-space:pre-wrap;font:13px ui-monospace,monospace;background:#0f1115;padding:10px;border-radius:8px;overflow-x:auto}
+.add{color:#3fb950}.del{color:#f85149}button{font-size:17px;padding:12px 20px;border-radius:8px;border:0;margin:6px 8px 0 0}.a{background:#2ea043;color:#fff}.r{background:#3a3f4b;color:#fff}  approved: https://github.com/alfredjbclaw/repo-sitter-demo/pull/6#issuecomment-8022103713 (grant 10.09s)  {
+ "id": "d-5b33b1",
+ "type": "pr_update",
+ "grant_opened": "2026-12-24T00:32:40.554-05:00",
+ "grant_closed": "2026-12-24T00:32:50.642-05:00",
+ "grant_open_s": 4.06,
+ "grant_seconds": 10.09,
+ "revert_ok": true,
+ "result": "reply: https://github.com/alfredjbclaw/repo-sitter-demo/pull/6#issuecomment-8022103713",
+ "files_sha_match": true,
+ "new_commits": 1,
+ "comments_in_window": 1,
+ "reply_sha256_match": true,
+ "reply_url": "https://github.com/alfredjbclaw/repo-sitter-demo/pull/6#issuecomment-8022103713",
+ "update_commit_sha": "683e39e8c94dac7c7ef63fdcbb771cc558746722",
+ "commit_identities": [
+  "270539376+alfredjbclaw@users.noreply.github.com|270539376+alfredjbclaw@users.noreply.github.com"
+ ],
+ "commit_emails_noreply": true,
+ "event": "approved"
+}
+== replay the same link (must be refused: single use)
+GET again: http=403

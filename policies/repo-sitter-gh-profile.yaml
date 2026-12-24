@@ -26,10 +26,20 @@ endpoints:
     persisted_queries: deny
     rules:
       - allow: {operation_type: query}
-      - allow: {operation_type: mutation, fields: [addLabelsToLabelable, removeLabelsFromLabelable, addComment]}
+      - allow: {operation_type: mutation, fields: [addLabelsToLabelable, removeLabelsFromLabelable, addComment, createRef, createPullRequest]}
     deny_rules:
       - operation_type: mutation
-        fields: [closeIssue, updateIssue, deleteIssue, transferIssue, lockLockable, mergePullRequest,
-                 deleteRef, updateRef, createRef, updateBranchProtectionRule, deleteBranchProtectionRule,
+        fields: [closeIssue, updateIssue, deleteIssue, transferIssue, lockLockable, mergePullRequest, createCommitOnBranch,
+                 deleteRef, updateRef, updateBranchProtectionRule, deleteBranchProtectionRule, enablePullRequestAutoMerge,
+                 createRepositoryRuleset, updateRepositoryRuleset, deleteRepositoryRuleset,
                  updateRepository, closePullRequest, addAssigneesToAssignable, updateIssueComment, deleteIssueComment]
+  # Commits go through the contents API ONLY so author/committer can be set to the noreply address
+  # (GraphQL createCommitOnBranch has no author field and stamps the account's primary email; it is never granted).
+  # Repo-scoped by path. Explicitly DENIED by the standing sandbox policy; lifted only during an approved pr/pr_update.
+  - host: api.github.com
+    port: 443
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: {method: PUT, path: /repos/alfredjbclaw/repo-sitter-demo/contents/**}
 binaries: [/usr/bin/curl]

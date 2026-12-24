@@ -1,0 +1,8 @@
+[desk 00:30:21.558] quiet_check=ok (only supervisor + idle sleep in ocr2-sitter)
+[desk 00:30:21.559] approve d-882061: open a pull request on alfredjbclaw/repo-sitter-demo (new PR from sitter/max-units-arg-parsing for #5) sha256=a3c0e6cbafda9a7d
+[desk 00:30:30.649] GRANT OPEN  grant-pr.yaml on ocr2-sitter (took 9.1s)
+[desk 00:30:35.064]   branch: sitter/max-units-arg-parsing
+[desk 00:30:35.064]   commit: 1a87c971a19f0681e941a92479c04cd26fda9a03 durfmt.py
+[desk 00:30:35.064]   pr: 6 https://github.com/alfredjbclaw/repo-sitter-demo/pull/6
+[desk 00:30:41.134] GRANT CLOSED back to standing.yaml (window 10.5s)
+[desk 00:30:42.092] verify: {"type": "pr", "grant_open_s": 9.09, "grant_seconds": 10.49, "revert_ok": true, "files_sha_match": true, "prs_for_branch": 1, "pr_url": "https://github.com/alfredjbclaw/repo-sitter-demo/pull/6", "pr_state": "OPEN", "pr_merged": false, "pr_author": "alfredjbclaw", "commit_identities": ["270539376+alfredjbclaw@users.noreply.github.com|270539376+alfredjbclaw@users.noreply.github.com"], "commit_emails_noreply": true, "event": "approved"}

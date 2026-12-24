@@ -1,0 +1,2 @@
+@alfredjbclaw (maintainer, via gh outside the box) COMMENTED on PR #6:
+"Thanks, the fix looks right. Please add a small test file tests/test_durfmt.py that checks --max-units 0 3725 gives the full output and --max-units 1 3725 gives 1h, and keep the output without the flag unchanged."

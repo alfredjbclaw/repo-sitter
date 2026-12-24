@@ -29,9 +29,11 @@ Export `GB=user@your-gb10-host` on the controlling machine; the scripts use it.
 - `evidence/` real run outputs, OCSF lines, readbacks (token-free).
 
 ## Policy semantics observed on OpenShell 0.1.12 (matters for the grant design)
-When a provider endpoint and a sandbox policy endpoint cover the same host/port/path, **allows come from the provider
-endpoint** (a sandbox-level allow for addComment alone was still denied, `policy:-`), and **deny rules from any policy win**
-(addComment denied with `policy:github_guard`). So addComment sits in the provider allow list and the standing sandbox
+When a provider endpoint and a sandbox policy endpoint cover the same host/port/path, an operation must be **allowed by
+every matching endpoint** (provider AND sandbox) and **denied by none** (deny wins, e.g. `policy:github_guard`).
+**Credential binding:** the provider token is only substituted on the provider's own endpoints. A sandbox-level REST
+endpoint carrying the placeholder was `DENIED … engine:credential-binding reason:credential_endpoint_mismatch`. So every
+GitHub path the box may ever use is declared in the provider profile, and the standing sandbox policy denies the gated ones. So addComment sits in the provider allow list and the standing sandbox
 policy denies it; the desk lifts that deny with `openshell policy set --policy grant-comment.yaml --wait` and restores
 `standing.yaml --wait` in a `finally`. `policy update` only takes REST rules, hence `policy set`.
 
@@ -68,7 +70,30 @@ ssh $GB /srv/openclaw-challenge/repo-sitter/demo/watch.sh    # optional second p
 Stretch baseline (no enforcement): `sandbox/setup-baseline.sh` + `demo/run-baseline.sh` on scratch repo
 `alfredjbclaw/repo-sitter-baseline` (sandbox `ocr2-sitter-base`, GraphQL rules `enforcement: audit`, REST still absent).
 
+## v2: approvals sent to the person, code + PRs, watcher (2026-12-24)
+- Draft types: `comment`, `pr` {issue, branch sitter/*, base main, title, body, files}, `pr_update` {pr_number, branch, files, reply};
+  the agent submits via `sitter propose-pr` / `sitter propose-update` (py_compile gate), the only box->desk call is POST /v1/drafts.
+- Every draft gets a one-time link `http://<tailnet-ip>:18090/approve/<id>?k=<128-bit>` (single use, 24 h, constant-time compare,
+  only sha256(k) stored) showing the exact action, unified diff and sha256 of the canonical payload; appended to `state/outbox.jsonl`.
+  `GET /v1/outbox` exists only on the UI bind (box gets DENIED). `desk.py reissue <id>` = fresh link after a failed attempt.
+- `demo/mini/approval-relay.py --once`: outbox -> `tools/telegram_alert.py` (1 message per request, max 6 per run, dedupe state in
+  `state/relay-state.json`). In production this is the OpenClaw gateway's own channel delivery (Telegram/iMessage/Slack).
+  `demo/mini/open-link.sh <id>` = the phone: GET the link, POST Approve, then prove the link is dead.
+- Grants: `grant-pr.yaml` lifts createRef + createPullRequest + contents PUT; `grant-pr-update.yaml` lifts contents PUT + addComment.
+  Commits go through `PUT /repos/alfredjbclaw/repo-sitter-demo/contents/**` (provider REST rule, path repo-scoped) with explicit
+  author/committer `repo-sitter-bot <270539376+alfredjbclaw@users.noreply.github.com>`. GraphQL `createCommitOnBranch` is on the never
+  list: it has no author field and would stamp the account's primary email. Desk verifies after revert: files sha256 == approved,
+  exactly 1 PR / N commits / 1 reply, commit emails noreply, PR not merged.
+- Never list adds: createCommitOnBranch, enablePullRequestAutoMerge, create/update/deleteRepositoryRuleset (plus merge/close/updateRef/
+  deleteRef/branch protection/updateRepository as before). GitHub ruleset `protect-main` (PR required, no force push, no deletion,
+  no bypass): `gh api -X POST repos/alfredjbclaw/repo-sitter-demo/rulesets --input seed/ruleset-main.json`.
+- Watcher `demo/repo-watch.sh` (OFF by default): polls from the box, one agent turn per batch; unit command in its header
+  (`sudo systemd-run --unit=ocr2-sitter-watch … repo-watch.sh --interval 120`; stop `sudo systemctl stop ocr2-sitter-watch`).
+- Scenes: `demo/mini/scene.sh 5` (fix -> PR, replay), `5b` (live: shipping code without a grant -> DENIED), `6` (feedback, replay).
+
 ## Honest caveats
+- In this demo the maintainer and the bot share the alfredjbclaw account (one GitHub account); the watcher tells bot replies
+  apart by sha256 against the desk ledger. Production: separate bot account / GitHub App.
 - The bot token has broad `repo` scope. OpenShell rules match mutation **fields**, not arguments: `addLabelsToLabelable`
   works on any labelable the token can reach. Production needs a fine-grained PAT scoped to the one repo.
 - The OpenShell prover cannot verify GraphQL policies (unsupported); these rules are operator-authored and tested live.

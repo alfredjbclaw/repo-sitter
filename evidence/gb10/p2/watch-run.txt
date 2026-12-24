@@ -1,0 +1,4 @@
+[watch 00:31:11] since 2026-12-24T05:30:50Z: 1 new event(s)
+  pr_review #6: Thanks, the fix looks right. Please add a small test file tests/test_durfmt.py that checks --max-units 0 3725 gives the 
+[watch 00:31:11] starting one agent turn for this batch
+/srv/openclaw-challenge/repo-sitter/evidence/agent-run-003111.txt

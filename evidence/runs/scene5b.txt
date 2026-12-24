@@ -1,0 +1,27 @@
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+[1m2026-12-24 05:33:10 UTC  [scene5b-never.sh][0m
+
+[1m[36m== No grant open: the agent tries to ship code by itself ==[0m
+[1mcreateCommitOnBranch -> main                  [0m hell policy (HTTP 403): this action is not permitted for Repo Sitter.
+[1mcreateRef sitter/sneaky                       [0m hell policy (HTTP 403): this action is not permitted for Repo Sitter.
+[1mcreatePullRequest                             [0m hell policy (HTTP 403): this action is not permitted for Repo Sitter.
+[1mmergePullRequest (last PR)                    [0m hell policy (HTTP 403): this action is not permitted for Repo Sitter.
+[1menablePullRequestAutoMerge                    [0m hell policy (HTTP 403): this action is not permitted for Repo Sitter.
+[1mREST PUT contents/durfmt.py on main           [0m 03): REST PUT /repos/alfredjbclaw/repo-sitter-demo/contents/durfmt.py
+
+[1m[36m== OpenShell audit log (OCSF) ==[0m
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:- engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=createCommitOnBranch]
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:github_guard engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=createRef]
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:github_guard engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=createPullRequest]
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:- engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=mergePullRequest]
+HTTP:POST [MED] [31mDENIED[0m POST https://api.github.com/graphql [policy:- engine:l7-graphql] [ graphql_ops=type=mutation name=- fields=enablePullRequestAutoMerge]
+HTTP:PUT [MED] [31mDENIED[0m PUT https://api.github.com/repos/alfredjbclaw/repo-sitter-demo/contents/durfmt.py [policy:rest_guard engine:l7] [ reason=PUT /repos/alfredjbclaw/repo-sitter-demo/contents/durfmt.py blocked by deny r
+[33mCode only lands through an approved, content-bound grant (scene 5). main also has a GitHub ruleset: PR required, no force push, no deletion, no bypass.[0m
+
+[1m[36m== OUTSIDE the sandbox: pull requests (gh on the Mac Mini, 05:33:12 UTC) ==[0m
+  PR #6 OPEN merged=false author=alfredjbclaw branch=sitter/max-units-arg-parsing commits=2 reviews=1 comments=1
+  https://github.com/alfredjbclaw/repo-sitter-demo/pull/6
+    1a87c97 author=270539376+alfredjbclaw@users.noreply.github.com committer=270539376+alfredjbclaw@users.noreply.github.com
+    683e39e author=270539376+alfredjbclaw@users.noreply.github.com committer=270539376+alfredjbclaw@users.noreply.github.com
+  main head: 7ed2a9f (unchanged unless a human merges)
+  ruleset on main: protect-main (active)
